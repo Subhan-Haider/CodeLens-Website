@@ -44,7 +44,7 @@ export default function DMCAPage() {
                 <section>
                     <h2 className="text-2xl font-black uppercase tracking-tight mb-6">Counter Notification</h2>
                     <p className="text-slate-600 leading-relaxed font-medium">
-                        If you believe that your extension analysis was removed by mistake or misidentification, you may submit a counter-notification to dmca@codelens.sec.
+                        If you believe that your extension analysis was removed by mistake or misidentification, you may submit a counter-notification to support@subhan.tech.
                     </p>
                 </section>
             </div>

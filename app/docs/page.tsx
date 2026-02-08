@@ -110,6 +110,9 @@ export default function DocsPage() {
                                 <a href="https://github.com/Subhan-Haider/CodeLens-Website/discussions" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                                     → Join the discussion
                                 </a>
+                                <a href="mailto:support@subhan.tech" className="text-primary hover:underline">
+                                    → Contact Support (support@subhan.tech)
+                                </a>
                                 <a href="/" className="text-primary hover:underline">
                                     → Back to homepage
                                 </a>

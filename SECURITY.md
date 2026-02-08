@@ -19,7 +19,7 @@ Please do **DO NOT** open a public issue on GitHub for sensitive security vulner
 
 Instead, please report vulnerabilities by:
 
-1.  **Email**: Send a detailed report to [security@codelens.sec](mailto:security@codelens.sec) (Note: Replace with actual contact if available, otherwise use GitHub Security Advisories).
+1.  **Email**: Send a detailed report to [support@subhan.tech](mailto:support@subhan.tech).
 2.  **GitHub Security Advisories**: If enabled on the repository, please use the "Report a vulnerability" tab to open a private advisory.
 
 ### what to include

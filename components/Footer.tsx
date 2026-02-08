@@ -18,6 +18,7 @@ export default function Footer() {
                     <a href="/terms" className="hover:text-indigo-500 transition-colors">Terms</a>
                     <a href="/sitemap.xml" className="hover:text-indigo-500 transition-colors">Sitemap</a>
                     <a href="https://github.com/Subhan-Haider/CodeLens-Website" className="hover:text-indigo-500 transition-colors">GitHub Source</a>
+                    <a href="mailto:support@subhan.tech" className="hover:text-indigo-500 transition-colors">Support</a>
                 </div>
                 <div className="text-muted-foreground/40 text-[10px] font-black uppercase tracking-widest bg-muted px-4 py-2 rounded-lg border border-border/50">
                     v2.5 // PRODUCTION
