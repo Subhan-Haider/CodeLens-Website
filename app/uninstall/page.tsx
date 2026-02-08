@@ -4,6 +4,12 @@ import { useState } from 'react';
 import { Send, Heart, Replay, Star, MessageSquare } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'We\'ll Miss You | CodeLens Feedback',
+    description: 'Help us improve CodeLens by sharing why you\'re uninstalling. Your feedback is invaluable to our development.',
+};
 
 export default function UninstallPage() {
     const [submitted, setSubmitted] = useState(false);
@@ -88,8 +94,8 @@ export default function UninstallPage() {
                                         type="button"
                                         onClick={() => setReason(r)}
                                         className={`px-6 py-4 rounded-2xl border-2 text-left transition-all font-bold text-sm flex items-center justify-between group ${reason === r
-                                                ? 'border-indigo-500 bg-indigo-500/5 text-foreground'
-                                                : 'border-border bg-muted/30 text-muted-foreground hover:border-border/80 hover:bg-muted/50'
+                                            ? 'border-indigo-500 bg-indigo-500/5 text-foreground'
+                                            : 'border-border bg-muted/30 text-muted-foreground hover:border-border/80 hover:bg-muted/50'
                                             }`}
                                     >
                                         {r}
