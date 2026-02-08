@@ -1,15 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Send, Heart, Replay, Star, MessageSquare } from 'lucide-react';
+import { Send, Heart, RotateCcw, Star, MessageSquare } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'We\'ll Miss You | CodeLens Feedback',
-    description: 'Help us improve CodeLens by sharing why you\'re uninstalling. Your feedback is invaluable to our development.',
-};
 
 export default function UninstallPage() {
     const [submitted, setSubmitted] = useState(false);
@@ -47,7 +41,7 @@ export default function UninstallPage() {
                     </p>
                     <div className="pt-8">
                         <Link href="/" className="inline-flex items-center gap-2 px-8 py-4 bg-foreground text-background rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-indigo-600 hover:text-white transition-all shadow-xl">
-                            Return to Homepage <Replay className="w-4 h-4" />
+                            Return to Homepage <RotateCcw className="w-4 h-4" />
                         </Link>
                     </div>
                 </motion.div>
