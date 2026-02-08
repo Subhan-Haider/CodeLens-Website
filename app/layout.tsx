@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description: "Deep-inspect browser extensions instantly. Real-time security auditing.",
     type: "website",
     locale: "en_US",
-    url: "https://codelens.sec",
+    url: "https://codelens.site",
     siteName: "CodeLens",
   },
   twitter: {

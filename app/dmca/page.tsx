@@ -28,7 +28,7 @@ export default function DMCAPage() {
                             </div>
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-4">Infringing URL (CodeLens Analysis Link)</label>
-                                <input type="text" className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl focus:border-indigo-600 outline-none font-bold" placeholder="https://codelens.sec/analyze?id=..." />
+                                <input type="text" className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl focus:border-indigo-600 outline-none font-bold" placeholder="https://codelens.site/analyze?id=..." />
                             </div>
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-4">Statement of Infringement</label>

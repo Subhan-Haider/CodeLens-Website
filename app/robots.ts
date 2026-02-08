@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
             allow: '/',
             disallow: '/private/',
         },
-        sitemap: 'https://codelens.sec/sitemap.xml',
+        sitemap: 'https://codelens.site/sitemap.xml',
     }
 }
