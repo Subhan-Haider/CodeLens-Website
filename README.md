@@ -1,222 +1,234 @@
-<div align="center">
+﻿<div align="center">
 
-  # ⚡ CodeLens Website
-  
-  **The Professional Intelligence Platform for Browser Extensions**
+<br />
 
-  <!-- BADGES START -->
-  <p>
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/LICENSE-MIT-yellow?style=for-the-badge&logo=opensource&logoColor=white" alt="License" />
-    </a>
-    <a href="https://nextjs.org/">
-      <img src="https://img.shields.io/badge/NEXT.JS-15.0-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
-    </a>
-    <a href="https://www.typescriptlang.org/">
-      <img src="https://img.shields.io/badge/TYPESCRIPT-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-    </a>
-    <a href="https://tailwindcss.com/">
-      <img src="https://img.shields.io/badge/TAILWIND-3.4-38B2AC?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-    </a>
-  </p>
-  <p>
-    <a href="https://nodejs.org/">
-      <img src="https://img.shields.io/badge/NODE-%3E%3D20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-    </a>
-    <a href="https://react.dev/">
-      <img src="https://img.shields.io/badge/REACT-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-    </a>
-     <a href="https://vercel.com/">
-      <img src="https://img.shields.io/badge/VERCEL-DEPLOYED-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
-    </a>
-  </p>
-  <!-- BADGES END -->
+```
+ ██████╗ ██████╗ ██████╗ ███████╗██╗     ███████╗███╗   ██╗███████╗
+██╔════╝██╔═══██╗██╔══██╗██╔════╝██║     ██╔════╝████╗  ██║██╔════╝
+██║     ██║   ██║██║  ██║█████╗  ██║     █████╗  ██╔██╗ ██║███████╗
+██║     ██║   ██║██║  ██║██╔══╝  ██║     ██╔══╝  ██║╚██╗██║╚════██║
+╚██████╗╚██████╔╝██████╔╝███████╗███████╗███████╗██║ ╚████║███████║
+ ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚══════╝╚══════╝╚═╝  ╚═══╝╚══════╝
+```
 
-  <br />
+### 🔍 Audit Browser Extensions. Before They Audit You.
 
-  <p align="center">
-    <a href="#-overview">Overview</a> •
-    <a href="#-core-modules">Modules</a> •
-    <a href="#-architecture">Architecture</a> •
-    <a href="#-performance">Performance</a> •
-    <a href="#-installation">Install</a>
-  </p>
+<p>
+  <a href="https://codelens.site"><img src="https://img.shields.io/badge/🌐_Live_Site-codelens.site-e91e63?style=for-the-badge" alt="Live Site" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License" /></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Framer_Motion-12-FF0055?style=flat-square&logo=framer&logoColor=white" alt="Framer Motion" />
+  <img src="https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
+</p>
+
+<br />
+
+<p align="center">
+  <a href="#-features">Features</a> &nbsp;•&nbsp;
+  <a href="#-pages">Pages</a> &nbsp;•&nbsp;
+  <a href="#-architecture">Architecture</a> &nbsp;•&nbsp;
+  <a href="#-getting-started">Get Started</a> &nbsp;•&nbsp;
+  <a href="#-contributing">Contributing</a>
+</p>
+
 </div>
 
 ---
 
-## 🔮 Overview
+## 🔮 What is CodeLens?
 
-**CodeLens Website** is the official high-performance portal for the CodeLens auditing ecosystem. It acts as a comprehensive security suite for browser extensions, enabling researchers, developers, and security professionals to audit third-party code in real-time.
+**CodeLens** is a professional browser extension intelligence platform. It lets you **inspect, audit, and compare** browser extensions (`.crx`, `.xpi`) before you install them — exposing hidden trackers, leaked API keys, risky permissions, and obfuscated code in seconds.
 
-Unlike standard viewers, CodeLens allows for **deep-packet inspection** of extension archives (`.crx`, `.xpi`), detecting obfuscated trackers, hardcoded secrets, and privacy violations before installation.
-
-### 🌟 Key Capabilities
-*   **Zero-Day Analysis**: Audit extensions *before* they are installed in your browser.
-*   **Deep Inspection**: Recursive file de-archiving and syntax-highlighted code viewing.
-*   **Risk Scoring**: Heuristic algorithms to calculate a safety score (0-100).
-*   **Leak Detection**: Regex-based scanning for API keys, tokens, and private endpoints.
+> *"Don't trust an extension you haven't audited."*
 
 ---
 
-## 🧩 Core Modules
+## ✨ Features
 
-The platform is divided into specialized modules to handle different aspects of extension intelligence.
+| 🛡️ Security Auditing | ⚡ Performance | 🎨 Experience |
+|---|---|---|
+| Manifest V3 Validation | In-memory processing (zero persistence) | Neural Dark design system |
+| Permission risk mapping | Sub-2s analysis for 1MB extensions | Syntax-highlighted code viewer |
+| Hardcoded secrets scanner | Vercel Edge Runtime deployed | Smooth Framer Motion animations |
+| Network & URL extraction | 0.4s First Contentful Paint | Fully responsive layout |
+| Obfuscation level scoring | 100/100 SEO score | Accessible & keyboard-friendly |
 
-### 1. 🛡️ Analyzer Engine (`/analyze`)
-The heart of the platform.
-*   **Manifest V3 Validator**: Checks compliance with modern security standards.
-*   **Permission Auditor**: Maps vague permissions (e.g., `tabs`) to actual risks.
-*   **Network Mapper**: Extracts all external URLs and APIs contacted by the code.
-*   **Code Quality Metrics**: Calculates cyclomatic complexity and obfuscation levels.
-*   **Secrets Scanner**: Identifies hardcoded keys (AWS, Stripe, OpenAI).
+---
 
-### 2. ⚡ Discovery Hub (`/discover`)
-*   **Trending Extensions**: Real-time tracking of popular extensions.
-*   **Safety Verification**: Badges for verified open-source authors.
+## 📄 Pages
 
-### 3. ⚖️ Comparison Tool (`/compare`)
-*   **Diffing Engine**: Side-by-side comparison of different extension versions.
-*   **Market Alternatives**: Find safer, open-source alternatives to proprietary tools.
+```
+/               → Landing page with hero, features, and CTA
+/analyze        → Core analyzer engine — paste URL or upload CRX/XPI
+/discover       → Browse & search trending extensions with safety badges
+/compare        → Side-by-side diff of two extension versions
+/docs           → Usage guides and API reference
+/settings       → Preferences and theme options
+/privacy        → Privacy policy
+/terms          → Terms of service
+/dmca           → DMCA notice
+/uninstall      → Uninstall flow page
+```
 
 ---
 
 ## 🏗️ Architecture
 
-CodeLens is built on a modern, edge-ready stack designed for speed and security.
-
 ```mermaid
 graph TD
-    User[User Client] -->|HTTPS/TLS| CDN[Vercel Edge Network]
-    CDN -->|Next.js App Router| App[CodeLens Web App]
-    
-    subgraph Frontend [Frontend Layer]
-        App -->|RSC| UI[UI Components]
-        App -->|Framer Motion| Anim[Animations]
+    User["👤 User"] -->|HTTPS| CDN["Vercel Edge Network"]
+    CDN -->|App Router| App["CodeLens Next.js App"]
+
+    subgraph Frontend
+        App --> UI["UI Components (React 19)"]
+        App --> Anim["Animations (Framer Motion)"]
     end
-    
-    subgraph Analysis [Analysis Layer]
-        App -->|Stream| Logic[Security Logic Engine]
-        Logic -->|Fetch| EXT["Extension Store (Chrome/Edge)"]
-        Logic -->|Unzip| Buffer[In-Memory File System]
-        Logic -->|Audit| Risk[Heuristic Audit]
+
+    subgraph Analysis Engine
+        App -->|Stream| Logic["Security Logic Engine"]
+        Logic -->|Fetch| Store["Chrome / Edge Web Store"]
+        Logic -->|JSZip| FS["In-Memory File System"]
+        FS --> Scanner["Secrets & Permission Scanner"]
+        Scanner --> Score["Heuristic Risk Score (0-100)"]
     end
-    
-    subgraph Data [Data Layer]
-        Risk --> Report[JSON/PDF Report]
+
+    subgraph Output
+        Score --> Report["JSON Report"]
     end
 ```
 
-## ⚡ Performance & Benchmarks
-
-We prioritize speed as a security feature. An audit should not slow you down.
-
-| Metric | Target | Current Status |
-| :--- | :--- | :--- |
-| **First Contentful Paint** | `< 0.8s` | 🟢 0.4s |
-| **Time to Interactive** | `< 1.2s` | 🟢 0.9s |
-| **Audit Speed (1MB)** | `< 2.0s` | 🟢 1.4s |
-| **SEO Score** | `100/100` | 🟢 100 |
-
-*Benchmarks run on Vercel Edge Runtime (US-East).*
-
 ---
 
-## 🔒 Privacy & Data Commitment
-
-As a security tool, trust is our currency.
-
-*   **Zero-Persistence**: Extension files are processed in-memory and immediately discarded.
-*   **Client-Side Priority**: Whenever possible, analysis logic runs in your browser via WebAssembly.
-*   **No Tracking**: We do not use Google Analytics or Facebook Pixel. We use privacy-preserving self-hosted metrics.
-
----
-
-## 🚀 Installation & Setup
+## 🚀 Getting Started
 
 ### Prerequisites
-*   **Node.js**: v18.17.0 or higher
-*   **Package Manager**: npm, pnpm, or yarn
-*   **Git**: Latest version
 
-### 1. Clone Repository
+- **Node.js** `>= 20`
+- **npm**, **pnpm**, or **yarn**
+
+### 1 — Clone
+
 ```bash
 git clone https://github.com/Subhan-Haider/CodeLens-Website.git
-cd codelens-website
+cd CodeLens-Website
 ```
 
-### 2. Install Dependencies
+### 2 — Install
+
 ```bash
 npm install
 # or
 pnpm install
 ```
 
-### 3. Environment Configuration
-Create a `.env.local` file in the root directory:
-```env
-# Optional: For Github API rate limits
-GITHUB_TOKEN=your_token_here
+### 3 — Configure Environment
 
-# Recommended: Enable production optimizations
-NODE_ENV=development
+Create a `.env.local` file in the project root:
+
+```env
+# Optional — raises Chrome Web Store API rate limits
+GITHUB_TOKEN=your_github_token_here
 ```
 
-### 4. Start Development Server
+### 4 — Run
+
 ```bash
 npm run dev
 ```
-Navigate to `http://localhost:3000`.
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
 
 ---
 
-## 🔧 Troubleshooting
+## 🧩 Tech Stack
 
-### "Rate Limit Exceeded"
-If you see 429 errors when fetching extension data, it means the Chrome Web Store has limited your IP.
-*   **Fix**: Try again in 15 minutes or use a VPN.
-
-### "Analysis Failed"
-Some encrypted or highly obfuscated extensions cannot be unpacked by our standard engine.
-*   **Fix**: Download the CRX manually and use the "Upload" feature (Coming in v1.2).
+| Layer | Technology |
+|---|---|
+| **Framework** | [Next.js 16](https://nextjs.org/) — App Router + React Server Components |
+| **Language** | [TypeScript 5](https://www.typescriptlang.org/) |
+| **Styling** | [Tailwind CSS 4](https://tailwindcss.com/) + custom Neural Dark design tokens |
+| **Animations** | [Framer Motion 12](https://www.framer.com/motion/) |
+| **Icons** | [Lucide React](https://lucide.dev/) |
+| **Code Highlighting** | [react-syntax-highlighter](https://github.com/react-syntax-highlighter/react-syntax-highlighter) |
+| **Zip Processing** | [JSZip](https://stuk.github.io/jszip/) |
+| **Deployment** | [Vercel](https://vercel.com/) — Edge Runtime |
 
 ---
 
-## 🎨 Design System: "Neural Dark"
+## 🎨 Design System — *Neural Dark*
 
-We utilize a bespoke design system tailored for data-heavy security applications.
+| Token | Value | Role |
+|---|---|---|
+| `--surface` | `#0a0a0a` | Main background |
+| `--surface-alt` | `#171717` | Cards & elevated surfaces |
+| `--primary` | `#e91e63` | Actions & highlights |
+| `--secondary` | `#2196f3` | Info & data |
+| `--success` | `#10b981` | Safe / verified |
+| `--danger` | `#ef4444` | Risk / malware alerts |
+| `--font-sans` | `Outfit` | UI text |
+| `--font-mono` | `JetBrains Mono` | Code & terminal |
 
-| Token | Value | Usage |
-| :--- | :--- | :--- |
-| **Surface** | `#0a0a0a` | Main background (Deep Void) |
-| **Surface Alt** | `#171717` | Cards and elevated surfaces |
-| **Primary** | `#e91e63` | Key actions (Neon Pink) |
-| **Secondary** | `#2196f3` | Information & Data (Cyber Blue) |
-| **Success** | `#10b981` | Safe/Verified status |
-| **Critical** | `#ef4444` | Malware/High risk alerts |
-| **Font** | `Outfit` | Modern, geometric sans-serif |
-| **Mono** | `JetBrains Mono` | High-readability monospace |
+---
+
+## ⚠️ Troubleshooting
+
+<details>
+<summary><b>429 — Rate Limit Exceeded</b></summary>
+
+The Chrome Web Store has rate-limited your IP. Wait 15 minutes or use a VPN, then retry.
+
+</details>
+
+<details>
+<summary><b>Analysis Failed — Encrypted Extension</b></summary>
+
+Some heavily obfuscated or encrypted extensions cannot be unpacked automatically. Download the `.crx` manually and use the **Upload** feature (coming in v1.2).
+
+</details>
 
 ---
 
 ## 🤝 Contributing
 
-We believe in open security. Contributions are welcome!
+Contributions are always welcome!
 
-1.  **Fork** the project.
-2.  **Branch** for your feature: `git checkout -b feature/AmazingAlgo`.
-3.  **Commit** your changes.
-4.  **Push** to your fork.
-5.  **Open a PR** against the `main` branch.
+1. **Fork** this repository
+2. **Create** a feature branch: `git checkout -b feature/your-feature`
+3. **Commit** your changes: `git commit -m "feat: add your feature"`
+4. **Push** to your fork: `git push origin feature/your-feature`
+5. **Open a Pull Request** against `main`
 
-## 📄 License & Legal
+Please follow [Conventional Commits](https://www.conventionalcommits.org/) for your commit messages.
 
-*   **Code**: MIT License
-*   **Assets**: Creative Commons BY-NC-SA 4.0
+---
+
+## 📄 License
+
+- **Source Code** — [MIT License](LICENSE)
+- **Assets** — [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+---
 
 <div align="center">
   <br />
-  <sub>Designed & Engineered by <a href="https://github.com/Subhan-Haider">Subhan Haider</a></sub>
+  <sub>Built with ❤️ by <a href="https://github.com/Subhan-Haider">Subhan Haider</a></sub>
   <br />
   <sub><i>"Security is a process, not a product."</i></sub>
+  <br /><br />
+  <a href="https://codelens.site">🌐 codelens.site</a>
 </div>
