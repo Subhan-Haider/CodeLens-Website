@@ -98,24 +98,24 @@ export default function FileExplorer({
             return (
                 <div key={`${node.path}-${node.type}`} className="select-none">
                     <div
-                        className="group flex items-center justify-between px-4 py-2 hover:bg-primary/5 cursor-pointer transition-all border-l-2 border-transparent hover:border-primary/30"
+                        className="group flex items-center justify-between rounded-md px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors"
                         style={{ paddingLeft: `${depth * 1.2 + 1}rem` }}
                     >
                         <div className="flex items-center gap-2.5 flex-1 min-w-0" onClick={() => toggleFolder(node.path)}>
                             <div className="w-4 h-4 flex items-center justify-center">
-                                {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-primary" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50" />}
+                                {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-slate-500" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
                             </div>
-                            <Folder className={`w-4 h-4 ${isExpanded ? 'text-primary' : 'text-muted-foreground/60'}`} />
+                            <Folder className={`w-4 h-4 ${isExpanded ? 'text-indigo-600' : 'text-slate-400'}`} />
                             {isRenaming ? (
                                 <input
-                                    className="bg-muted/50 border border-primary/50 rounded px-1.5 py-0.5 text-[11px] outline-none w-full font-mono focus:ring-1 ring-primary/30"
+                                    className="w-full rounded border border-indigo-300 bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-indigo-100"
                                     value={newName}
                                     onChange={(e) => setNewName(e.target.value)}
                                     onBlur={() => handleRenameSubmit(node.path)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleRenameSubmit(node.path)}
                                 />
                             ) : (
-                                <span className={`text-[11px] font-bold tracking-tight truncate ${isExpanded ? 'text-foreground' : 'text-muted-foreground'}`}>{node.name}</span>
+                                <span className={`truncate text-sm ${isExpanded ? 'font-medium text-slate-900' : 'text-slate-700'}`}>{node.name}</span>
                             )}
                         </div>
                         <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all shrink-0">
@@ -126,7 +126,6 @@ export default function FileExplorer({
                     </div>
                     {isExpanded && (
                         <div className="relative">
-                            <div className="absolute left-[1.45rem] top-0 bottom-0 w-[1px] bg-border/20" />
                             {node.children?.map(child => renderNode(child, depth + 1))}
                         </div>
                     )}
@@ -137,7 +136,7 @@ export default function FileExplorer({
         return (
             <div
                 key={`${node.path}-${node.type}`}
-                className="group flex items-center justify-between px-4 py-2 hover:bg-primary/5 cursor-pointer transition-all border-l-2 border-transparent hover:border-primary pr-2"
+                className="group flex items-center justify-between rounded-md px-3 py-2 pr-2 hover:bg-slate-50 cursor-pointer transition-colors"
                 style={{ paddingLeft: `${depth * 1.2 + 1.2}rem` }}
             >
                 <div className="flex items-center gap-2.5 flex-1 min-w-0" onClick={() => onFileSelect(node)}>
@@ -146,7 +145,7 @@ export default function FileExplorer({
                     </div>
                     {isRenaming ? (
                         <input
-                            className="bg-muted/50 border border-primary/50 rounded px-1.5 py-0.5 text-[11px] outline-none w-full font-mono focus:ring-1 ring-primary/30"
+                            className="w-full rounded border border-indigo-300 bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-indigo-100"
                             value={newName}
                             onChange={(e) => setNewName(e.target.value)}
                             onBlur={() => handleRenameSubmit(node.path)}
@@ -154,8 +153,8 @@ export default function FileExplorer({
                         />
                     ) : (
                         <div className="flex items-baseline justify-between w-full">
-                            <span className="text-[11px] font-medium truncate text-muted-foreground group-hover:text-foreground group-hover:font-bold transition-all">{node.name}</span>
-                            <span className="text-[9px] opacity-0 group-hover:opacity-40 transition-opacity font-mono tracking-tighter ml-2 shrink-0">{formatSize(node.size)}</span>
+                            <span className="truncate text-sm text-slate-700 group-hover:text-slate-950">{node.name}</span>
+                            <span className="ml-2 shrink-0 text-xs text-slate-400">{formatSize(node.size)}</span>
                         </div>
                     )}
                 </div>
@@ -169,53 +168,45 @@ export default function FileExplorer({
 
     const filteredFiles = filterNodes(files);
     const totalSize = calculateTotalSize(files);
+    const countFiles = (nodes: FileNode[]): number => nodes.reduce((count, node) => count + (node.type === 'file' ? 1 : countFiles(node.children || [])), 0);
+    const fileCount = countFiles(files);
 
     return (
-        <div className="bg-card h-full flex flex-col border-r border-border/50">
-            <div className="p-5 border-b border-border/30 bg-muted/5 flex flex-col gap-4">
+        <div className="flex h-full flex-col border-r border-slate-200 bg-white">
+            <div className="flex flex-col gap-3 border-b border-slate-200 p-4">
                 <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
-                            <Cpu className="w-4 h-4 text-primary" />
-                        </div>
-                        <div>
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground leading-none block">Mission Control</span>
-                            <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-1 block">Live Workspace</span>
-                        </div>
-                    </div>
+                    <h2 className="text-sm font-semibold text-slate-900">Files <span className="ml-1 font-normal text-slate-400">{fileCount}</span></h2>
                     <div className="flex items-center gap-1">
-                        <button onClick={() => onFileCreate('', 'file')} title="New File" className="p-2 hover:bg-primary/10 rounded-lg transition-all text-primary border border-transparent hover:border-primary/20"><FilePlus className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => onFileCreate('', 'folder')} title="New Folder" className="p-2 hover:bg-primary/10 rounded-lg transition-all text-primary border border-transparent hover:border-primary/20"><FolderPlus className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => onFileCreate('', 'file')} title="New file" className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><FilePlus className="h-4 w-4" /></button>
+                        <button onClick={() => onFileCreate('', 'folder')} title="New folder" className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><FolderPlus className="h-4 w-4" /></button>
                     </div>
                 </div>
 
                 <div className="relative group">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 transition-colors group-focus-within:text-indigo-600" />
                     <input
                         type="text"
-                        placeholder="Deep search files..."
-                        className="w-full bg-muted/30 border-2 border-border/30 rounded-xl pl-10 pr-4 py-2 text-[10px] font-bold uppercase tracking-widest focus:border-primary/50 focus:bg-background outline-none transition-all"
+                        placeholder="Search files"
+                        className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-3 scroller-premium">
+            <div className="flex-1 overflow-y-auto p-2">
                 {filteredFiles.map(node => renderNode(node))}
                 {filteredFiles.length === 0 && (
                     <div className="p-8 text-center flex flex-col items-center gap-3">
-                        <Search className="w-8 h-8 text-muted-foreground/20" />
-                        <p className="text-[9px] uppercase tracking-widest text-muted-foreground/40 font-black">Null Scan: No Matches</p>
+                        <Search className="h-6 w-6 text-slate-300" />
+                        <p className="text-sm text-slate-500">No matching files</p>
                     </div>
                 )}
             </div>
 
-            <div className="p-4 border-t border-border/30 bg-muted/5 flex items-center justify-between">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/5 rounded-lg border border-primary/10">
-                    <Terminal className="w-3 h-3 text-primary" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-primary">Payload: {formatSize(totalSize)}</span>
-                </div>
+            <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
+                <span>{fileCount} {fileCount === 1 ? 'file' : 'files'}</span>
+                <span>{formatSize(totalSize)}</span>
             </div>
         </div>
     );
@@ -279,12 +270,12 @@ export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerPro
 
     if (!file) {
         return (
-            <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground bg-card p-20 text-center">
-                <div className="w-32 h-32 rounded-full bg-primary/5 border-2 border-primary/10 flex items-center justify-center mb-8 animate-pulse">
-                    <Code className="w-12 h-12 text-primary opacity-20" />
+            <div className="flex h-full flex-1 items-center justify-center bg-white px-6 py-12 text-center">
+                <div>
+                    <Code className="mx-auto h-6 w-6 text-slate-300" />
+                    <h3 className="mt-3 text-sm font-medium text-slate-700">Select a file to inspect</h3>
+                    <p className="mt-1 text-sm text-slate-500">Choose a file from the list to view its contents.</p>
                 </div>
-                <h3 className="text-2xl font-black uppercase text-foreground mb-2">Workspace Idle</h3>
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40">Select a target file for deep scan</p>
             </div>
         );
     }

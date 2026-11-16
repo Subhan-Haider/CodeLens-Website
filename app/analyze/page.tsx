@@ -23,8 +23,7 @@ import {
     generateSmartInsights
 } from '@/lib/analysis-engine';
 
-type ViewType = 'dashboard' | 'inspector' | 'manifest' | 'permissions' | 'security' | 'network' | 'files' | 'quality' | 'comparison' | 'secrets';
-type NavLayout = 'sidebar' | 'top';
+type ViewType = 'dashboard' | 'inspector' | 'manifest' | 'network' | 'files';
 
 interface AnalysisData {
     name: string;
@@ -54,19 +53,6 @@ function AnalyzeContent() {
     const [highlightLine, setHighlightLine] = useState<number | null>(null);
     const [files, setFiles] = useState<FileNode[]>([]);
     const [copied, setCopied] = useState(false);
-    const [navLayout, setNavLayout] = useState<NavLayout>('sidebar');
-
-    useEffect(() => {
-        const savedLayout = localStorage.getItem('cl-nav-layout') as NavLayout;
-        if (savedLayout) setNavLayout(savedLayout);
-    }, []);
-
-    const toggleNavLayout = () => {
-        const newLayout = navLayout === 'sidebar' ? 'top' : 'sidebar';
-        setNavLayout(newLayout);
-        localStorage.setItem('cl-nav-layout', newLayout);
-    };
-
     // --- File Handlers ---
     const handleFileCreate = (parentPath: string, type: 'file' | 'folder') => {
         const findTargetNodes = (nodes: FileNode[], path: string): FileNode[] | null => {
@@ -198,8 +184,14 @@ function AnalyzeContent() {
                     result = await fetchExtensionData(url);
                 }
 
-                if (!result.success || !result.buffer || !result.info) {
-                    throw new Error(result.error || 'Failed to analyze package.');
+                if (!result.success) {
+                    throw new Error(result.error || 'The extension store could not provide this package.');
+                }
+                if (!result.buffer) {
+                    throw new Error('The store returned an empty package. Please check the extension link and try again.');
+                }
+                if (!result.info) {
+                    throw new Error('The extension link could not be identified. Please paste a public store listing URL.');
                 }
 
                 const extractedFiles = await processExtensionBuffer(result.buffer);
@@ -261,12 +253,48 @@ function AnalyzeContent() {
 
     const handleDownload = () => {
         if (!data?.buffer) return;
+        const binary = atob(data.buffer);
+        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        const isFirefox = data.store === 'firefox';
+        const packageBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+        const packageBlob = new Blob([packageBuffer], { type: isFirefox ? 'application/x-xpinstall' : 'application/x-chrome-extension' });
         const link = document.createElement('a');
-        link.href = `data:application/zip;base64,${data.buffer}`;
+        const objectUrl = URL.createObjectURL(packageBlob);
+        link.href = objectUrl;
+        link.download = `${data.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_v${data.version}.${isFirefox ? 'xpi' : 'crx'}`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    };
+
+    const handleDownloadZip = () => {
+        if (!data?.buffer) return;
+        const binary = atob(data.buffer);
+        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        const isCrx = bytes[0] === 0x43 && bytes[1] === 0x72 && bytes[2] === 0x32 && bytes[3] === 0x34;
+        let zipOffset = 0;
+
+        if (isCrx) {
+            zipOffset = bytes.findIndex((byte, index) => byte === 0x50 && bytes[index + 1] === 0x4b && (
+                (bytes[index + 2] === 0x03 && bytes[index + 3] === 0x04) ||
+                (bytes[index + 2] === 0x05 && bytes[index + 3] === 0x06) ||
+                (bytes[index + 2] === 0x07 && bytes[index + 3] === 0x08)
+            ));
+            if (zipOffset < 0) return;
+        }
+
+        const zipBytes = bytes.slice(zipOffset);
+        const zipBuffer = zipBytes.buffer.slice(zipBytes.byteOffset, zipBytes.byteOffset + zipBytes.byteLength) as ArrayBuffer;
+        const zipBlob = new Blob([zipBuffer], { type: 'application/zip' });
+        const link = document.createElement('a');
+        const objectUrl = URL.createObjectURL(zipBlob);
+        link.href = objectUrl;
         link.download = `${data.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_v${data.version}.zip`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     };
 
     const handleDownloadReport = (format: 'json' | 'txt') => {
@@ -348,7 +376,7 @@ Generated: ${new Date().toLocaleString()}
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-linear-to-br from-background via-muted/20 to-muted/50 flex flex-col items-center justify-center p-6 text-foreground transition-colors">
+            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-foreground">
                 <div className="relative">
                     <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full animate-pulse" />
                     <Loader2 className="w-16 h-16 text-primary animate-spin mb-6 relative z-10" />
@@ -361,9 +389,9 @@ Generated: ${new Date().toLocaleString()}
 
     if (error) {
         return (
-            <div className="min-h-screen bg-linear-to-br from-red-500/5 via-orange-500/5 to-yellow-500/5 flex flex-col items-center justify-center p-8 text-center text-foreground transition-colors">
+            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-8 text-center text-foreground">
                 <AlertTriangle className="w-24 h-24 text-red-500 mb-8 animate-bounce" />
-                <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Analysis Failed</h2>
+                <h2 className="mb-4 text-3xl font-semibold tracking-tight text-slate-950">Analysis could not be completed</h2>
                 <p className="text-muted-foreground mb-12 max-w-md font-medium text-lg">{error}</p>
 
                 <div className="flex flex-col sm:flex-row gap-4">
@@ -378,78 +406,56 @@ Generated: ${new Date().toLocaleString()}
     if (!data) return null;
 
     const riskColor = data.riskScore > 50 ? 'text-red-600' : data.riskScore > 30 ? 'text-orange-600' : 'text-green-600';
-    const riskBg = data.riskScore > 50 ? 'bg-red-500/10 border-red-500/20' : data.riskScore > 30 ? 'bg-orange-500/10 border-orange-500/20' : 'bg-green-500/10 border-green-200/20';
+    const riskBg = data.riskScore > 50 ? 'border-red-200' : data.riskScore > 30 ? 'border-orange-200' : 'border-emerald-200';
 
     return (
-        <div className="min-h-screen bg-linear-to-br from-background via-muted/20 to-muted/50 text-foreground flex flex-col font-sans transition-colors duration-500 pt-32 pb-20">
+        <div className="min-h-screen bg-white text-foreground flex flex-col font-sans pt-28 pb-16">
             <main className="max-w-7xl mx-auto w-full px-6">
                 {/* Header Information */}
-                <div className="flex items-center justify-between mb-16">
-                    <div className="flex items-center gap-8">
-                        <Link href="/" className="w-14 h-14 flex items-center justify-center bg-card rounded-[1.2rem] border-2 border-border hover:border-primary hover:shadow-xl transition-all active:scale-95 shadow-sm group">
-                            <ChevronLeft className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
+                <div className="mb-10 flex flex-wrap items-center justify-between gap-5">
+                    <div className="flex min-w-0 items-center gap-4">
+                        <Link href="/" aria-label="Back to CodeLens" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white transition hover:bg-slate-50">
+                            <ChevronLeft className="h-5 w-5 text-slate-500" />
                         </Link>
                         <div>
                             <div className="flex items-center gap-3 mb-2">
-                                <span className="px-3 py-1 bg-primary/10 rounded-lg text-[9px] font-black text-primary uppercase tracking-[0.2em]">{data.store} Verified</span>
-                                <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">v{data.version}</span>
+                                <span className="rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{data.store}</span>
+                                <span className="text-xs text-slate-500">Version {data.version}</span>
                             </div>
-                            <h1 className="text-5xl font-black uppercase tracking-tighter text-foreground leading-none">{data.name}</h1>
+                            <h1 className="truncate text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{data.name}</h1>
                         </div>
                     </div>
 
-                    <div className="flex gap-4">
-                        <button
-                            onClick={toggleNavLayout}
-                            className="flex items-center gap-3 px-6 py-4 bg-card border-2 border-border rounded-2xl text-[10px] font-black uppercase tracking-widest hover:border-primary transition-all shadow-sm group"
-                            title="Toggle Navigation Layout"
-                        >
-                            <div className="flex flex-col gap-0.5">
-                                <div className={`h-0.5 w-3 bg-current transition-all ${navLayout === 'sidebar' ? 'rotate-90' : ''}`} />
-                                <div className={`h-0.5 w-3 bg-current`} />
-                            </div>
-                            Layout
+                    <div className="flex flex-wrap gap-2">
+                        <button onClick={handleDownload} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                            <Download className="h-4 w-4" /> Download {data.store === 'firefox' ? 'XPI' : 'CRX'}
                         </button>
-                        <button onClick={handleDownload} className="flex items-center gap-3 px-8 py-4 bg-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:shadow-2xl hover:shadow-primary/20 transition-all active:scale-95">
-                            <Download className="w-4 h-4" /> Download CRX
+                        <button onClick={handleDownloadZip} className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                            <Download className="h-4 w-4" /> Download ZIP
                         </button>
                     </div>
                 </div>
 
-                <div className={`flex flex-col ${navLayout === 'sidebar' ? 'lg:flex-row' : 'flex-col'} gap-12`}>
-                    {/* Mission Control Navigation */}
-                    <nav className={`${navLayout === 'sidebar'
-                        ? 'w-full lg:w-64 shrink-0 lg:sticky lg:top-32 h-fit'
-                        : 'w-full sticky top-24 z-40'}`}>
-                        <div className={`bg-card/40 backdrop-blur-3xl border-2 border-border/40 p-1.5 shadow-2xl ${navLayout === 'sidebar' ? 'space-y-1.5 rounded-[2.5rem]' : 'flex items-center gap-1 overflow-x-auto scroller-premium rounded-3xl'}`}>
-                            {navLayout === 'sidebar' && (
-                                <div className="px-6 py-4 border-b border-border/10 mb-2">
-                                    <div className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.4em]">Audit Modules</div>
-                                </div>
-                            )}
+                <div className="flex flex-col gap-6">
+                    <nav className="w-full overflow-x-auto border-b border-slate-200">
+                        <div className="flex min-w-max items-center gap-1">
                             {[
                                 { id: 'dashboard', label: 'Overview', icon: Activity },
-                                { id: 'permissions', label: 'Permissions', icon: Lock },
-                                { id: 'security', label: 'Security', icon: Shield },
-                                { id: 'secrets', label: 'Secrets', icon: Database },
                                 { id: 'network', label: 'Network', icon: Network },
                                 { id: 'files', label: 'Files', icon: FileCode },
-                                { id: 'quality', label: 'Quality', icon: BarChart3 },
-                                { id: 'comparison', label: 'Comparison', icon: Layers },
                                 { id: 'inspector', label: 'Inspector', icon: Search },
                                 { id: 'manifest', label: 'Manifest', icon: FileJson }
                             ].map(({ id, label, icon: Icon }) => (
                                 <motion.button
                                     key={id}
-                                    whileHover={navLayout === 'sidebar' ? { x: 5 } : { scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
                                     onClick={() => setCurrentView(id as ViewType)}
-                                    className={`${navLayout === 'sidebar' ? 'w-full px-6 py-4 rounded-2xl border-2' : 'px-4 py-2.5 rounded-3xl border whitespace-nowrap'} text-[8px] font-black uppercase tracking-widest transition-all flex items-center gap-2.5 ${currentView === id
-                                        ? 'bg-primary border-primary text-white shadow-lg shadow-primary/20'
-                                        : 'bg-transparent border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                                    className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors ${currentView === id
+                                        ? 'border-indigo-600 text-indigo-700'
+                                        : 'border-transparent text-slate-500 hover:text-slate-900'
                                         }`}
                                 >
-                                    <Icon className={`w-3.5 h-3.5 ${currentView === id ? 'animate-pulse' : ''}`} />
+                                    <Icon className="h-4 w-4" />
                                     {label}
                                 </motion.button>
                             ))}
@@ -459,61 +465,36 @@ Generated: ${new Date().toLocaleString()}
                     {/* Main Content Area */}
                     <div className="flex-1 min-w-0">
                         {currentView === 'dashboard' && (
-                            <div className="space-y-8 animate-in fade-in duration-700">
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                    <div className={`p-8 rounded-3xl border-2 ${riskBg} relative overflow-hidden group hover:shadow-xl transition-all`}>
-                                        <Shield className={`absolute top-4 right-4 w-16 h-16 ${riskColor} opacity-10`} />
-                                        <div className="relative z-10">
-                                            <div className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-2">Safety Score</div>
-                                            <div className={`text-6xl font-black ${riskColor} mb-1`}>{100 - data.riskScore}</div>
-                                            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">Out of 100</div>
+                            <div className="space-y-5">
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                    <div className={`rounded-xl border bg-white p-5 ${riskBg}`}>
+                                        <div className="mb-2 text-xs font-medium text-slate-500">Safety score</div>
+                                        <div className={`text-3xl font-semibold tabular-nums ${riskColor}`}>{100 - data.riskScore}<span className="ml-1 text-sm font-normal text-slate-400">/ 100</span></div>
                                         </div>
-                                    </div>
-                                    <div className="p-8 rounded-3xl border-2 bg-card border-border relative overflow-hidden">
-                                        <Package className="absolute top-4 right-4 w-16 h-16 text-blue-500 opacity-10" />
-                                        <div className="relative z-10">
-                                            <div className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-2">Package Size</div>
-                                            <div className="text-5xl font-black text-foreground mb-1">{data.size}</div>
-                                            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">Total Weight</div>
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5">
+                                        <div className="mb-2 text-xs font-medium text-slate-500">Package size</div>
+                                        <div className="text-3xl font-semibold tabular-nums text-slate-900">{data.size}</div>
                                         </div>
-                                    </div>
-                                    <div className="p-8 rounded-3xl border-2 bg-card border-border relative overflow-hidden">
-                                        <Lock className="absolute top-4 right-4 w-16 h-16 text-purple-500 opacity-10" />
-                                        <div className="relative z-10">
-                                            <div className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-2">Permissions</div>
-                                            <div className="text-5xl font-black text-foreground mb-1">{data.permissions.length}</div>
-                                            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">Requested</div>
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5">
+                                        <div className="mb-2 text-xs font-medium text-slate-500">Permissions</div>
+                                        <div className="text-3xl font-semibold tabular-nums text-slate-900">{data.permissions.length}</div>
                                         </div>
-                                    </div>
                                 </div>
 
-                                <div className="space-y-6">
-                                    <div className="p-8 md:p-10 rounded-[3rem] border-2 bg-muted/20 border-border relative overflow-hidden">
-                                        <Activity className="absolute top-0 right-0 w-64 h-64 text-primary opacity-5" />
+                                <div className="space-y-4">
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                                         <div className="relative z-10">
-                                            <div className="flex items-center justify-between mb-6">
-                                                <h2 className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-3">
-                                                    <Zap className="w-5 h-5" />
-                                                    Smart System Reasoning
-                                                </h2>
-                                            </div>
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <h2 className="mb-4 text-base font-semibold text-slate-900">Key findings</h2>
+                                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                                 {data.smartInsights.map((insight, i) => (
-                                                    <div key={i} className={`p-6 rounded-2xl border-2 flex gap-4 items-start ${insight.impact === 'critical' ? 'bg-red-500/5 border-red-500/10' :
-                                                        insight.impact === 'warning' ? 'bg-orange-500/5 border-orange-500/10' :
-                                                            'bg-primary/5 border-primary/10'
+                                                    <div key={i} className={`rounded-lg border p-4 flex gap-3 items-start ${insight.impact === 'critical' ? 'border-red-100 bg-red-50/50' :
+                                                        insight.impact === 'warning' ? 'border-orange-100 bg-orange-50/50' :
+                                                            'border-slate-200 bg-slate-50/50'
                                                         }`}>
-                                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${insight.impact === 'critical' ? 'bg-red-500 text-white' :
-                                                            insight.impact === 'warning' ? 'bg-orange-500 text-white' :
-                                                                'bg-primary text-white'
-                                                            }`}>
-                                                            {insight.impact === 'critical' ? <AlertTriangle className="w-5 h-5" /> :
-                                                                insight.impact === 'warning' ? <Shield className="w-5 h-5" /> :
-                                                                    <Brain className="w-5 h-5" />}
-                                                        </div>
+                                                        <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${insight.impact === 'critical' ? 'bg-red-500' : insight.impact === 'warning' ? 'bg-orange-500' : 'bg-indigo-500'}`} />
                                                         <div>
-                                                            <div className="text-sm font-black text-foreground uppercase mb-1">{insight.title}</div>
-                                                            <p className="text-xs text-muted-foreground font-medium leading-relaxed">{insight.description}</p>
+                                                            <div className="text-sm font-medium text-slate-900">{insight.title}</div>
+                                                            <p className="mt-1 text-sm leading-5 text-slate-600">{insight.description}</p>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -521,51 +502,49 @@ Generated: ${new Date().toLocaleString()}
                                         </div>
                                     </div>
 
-                                    <div className="p-8 md:p-10 rounded-3xl border-2 bg-card border-border relative overflow-hidden shadow-2xl shadow-black/20">
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                                         <div className="relative z-10">
-                                            <div className="flex items-center justify-between mb-6">
-                                                <h2 className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-3">
-                                                    <Zap className="w-5 h-5" /> AI Security Analysis
-                                                </h2>
+                                            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                                                <h2 className="text-base font-semibold text-slate-900">Security summary</h2>
                                                 <div className="flex gap-2">
-                                                    <button onClick={() => handleDownloadReport('txt')} className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted/80 rounded-xl text-xs font-bold uppercase tracking-wider text-primary transition-all">
+                                                    <button onClick={() => handleDownloadReport('txt')} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
                                                         <FileDown className="w-4 h-4" /> TXT
                                                     </button>
-                                                    <button onClick={() => handleDownloadReport('json')} className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted/80 rounded-xl text-xs font-bold uppercase tracking-wider text-primary transition-all">
+                                                    <button onClick={() => handleDownloadReport('json')} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
                                                         <FileJson className="w-4 h-4" /> JSON
                                                     </button>
                                                 </div>
                                             </div>
-                                            <div className="grid md:grid-cols-2 gap-8">
+                                            <div className="grid gap-5 md:grid-cols-2">
                                                 <div>
-                                                    <h3 className="text-3xl font-black text-foreground mb-4">
-                                                        {data.riskScore > 50 ? '⚠️ High Risk Extension' : data.riskScore > 20 ? '⚡ Moderate Risk Detected' : '✅ Safe for Installation'}
+                                                    <h3 className="mb-2 text-lg font-semibold text-slate-900">
+                                                        {data.riskScore > 50 ? 'High risk detected' : data.riskScore > 20 ? 'Review recommended' : 'No major risks detected'}
                                                     </h3>
-                                                    <p className="text-muted-foreground leading-relaxed text-lg">
+                                                    <p className="text-sm leading-6 text-slate-600">
                                                         {data.riskScore > 50
-                                                            ? 'This extension exhibits potentially dangerous behavior. It may have the ability to execute remote code or track detailed user activity. Exercise extreme caution.'
+                                                            ? 'The analysis found patterns that may need careful review. Check the security findings and requested permissions before installing.'
                                                             : data.riskScore > 20
-                                                                ? 'Some permission requests or coding patterns warrant caution. Verify the publisher is trusted before installation and review the permissions carefully.'
-                                                                : 'Deep scan complete. No malicious patterns, trackers, or unsafe code execution vectors were identified in the source package. This extension appears safe to use.'
+                                                                ? 'Some permissions or code patterns may need a closer look. Review the findings and confirm you trust the publisher.'
+                                                                : 'The current checks found few high-risk patterns. Review the requested permissions and publisher before installing.'
                                                         }
                                                     </p>
                                                 </div>
-                                                <div className="space-y-4">
+                                                <div>
                                                     {data.audit.trackers && data.audit.trackers.length > 0 ? (
-                                                        <div className="p-6 bg-orange-500/10 rounded-2xl border-2 border-orange-500/20">
-                                                            <div className="text-sm font-black text-orange-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                                        <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-4">
+                                                            <div className="mb-3 flex items-center gap-2 text-sm font-medium text-orange-800">
                                                                 <Eye className="w-4 h-4" /> Detected Trackers ({data.audit.trackers.length})
                                                             </div>
                                                             <div className="flex flex-wrap gap-2">
                                                                 {data.audit.trackers.map((t: string) => (
-                                                                    <span key={t} className="px-3 py-1.5 bg-muted rounded-lg text-xs font-bold text-orange-500 shadow-sm border border-orange-500/10">{t}</span>
+                                                                    <span key={t} className="rounded-md border border-orange-200 bg-white px-2.5 py-1 text-xs font-medium text-orange-800">{t}</span>
                                                                 ))}
                                                             </div>
                                                         </div>
                                                     ) : (
-                                                        <div className="p-6 bg-green-500/10 rounded-2xl border-2 border-green-500/20 flex items-center gap-4">
-                                                            <CheckCircle2 className="w-6 h-6 text-green-500" />
-                                                            <span className="text-sm font-black text-green-500 uppercase tracking-wider">No Tracking Modules Found</span>
+                                                        <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50/50 p-4 text-sm text-slate-600">
+                                                            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                                                            <span>No tracking modules detected</span>
                                                         </div>
                                                     )}
                                                 </div>
@@ -576,122 +555,10 @@ Generated: ${new Date().toLocaleString()}
                             </div>
                         )}
 
-                        {currentView === 'permissions' && (
-                            <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-                                <div className="text-center mb-12">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Permissions</h2>
-                                    <p className="text-muted-foreground text-lg">Detailed breakdown of requested permissions</p>
-                                </div>
-                                <div className="space-y-6">
-                                    {data.permissions.map((perm) => {
-                                        const explanation = explainPermission(perm);
-                                        return (
-                                            <div key={perm} className="p-6 bg-card rounded-3xl border-2 border-border flex items-start justify-between group hover:border-primary transition-all shadow-sm">
-                                                <div className="flex gap-6 items-start">
-                                                    <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
-                                                        <Lock className="w-6 h-6 text-primary group-hover:text-white" />
-                                                    </div>
-                                                    <div>
-                                                        <code className="text-sm font-black text-primary font-mono">{perm}</code>
-                                                        <p className="text-sm text-muted-foreground mt-2 font-medium leading-relaxed">{explanation.description}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
-
-                        {currentView === 'security' && (
-                            <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-                                <div className="text-center mb-12">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Security Audit</h2>
-                                    <p className="text-muted-foreground text-lg">Comprehensive threat detection results</p>
-                                </div>
-                                <div className="p-8 bg-card rounded-3xl border-2 border-border shadow-xl">
-                                    <div className="space-y-4">
-                                        {data.audit.findings.length > 0 ? data.audit.findings.map((finding: string, i: number) => (
-                                            <div key={i} className="flex items-start gap-4 p-6 bg-red-500/10 border-2 border-red-500/20 rounded-2xl">
-                                                <AlertTriangle className="w-6 h-6 text-red-500 shrink-0 mt-1" />
-                                                <p className="text-sm font-bold text-foreground leading-relaxed">{finding}</p>
-                                            </div>
-                                        )) : (
-                                            <div className="text-center py-24 text-green-500 font-black uppercase tracking-widest flex flex-col items-center gap-6">
-                                                <CheckCircle2 className="w-20 h-20 opacity-20" />
-                                                No Threats Detected in Baseline Analysis
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {currentView === 'secrets' && (
-                            <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-                                <div className="text-center mb-12">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Secrets Leak</h2>
-                                    <p className="text-muted-foreground text-lg">Hardcoded API keys and credentials discovery</p>
-                                </div>
-                                <div className="p-8 bg-card rounded-[2.5rem] border-2 border-border shadow-2xl">
-                                    {data.audit.secretFindings?.length > 0 ? (
-                                        <div className="space-y-6">
-                                            {data.audit.secretFindings.map((finding: any, i: number) => (
-                                                <div key={i} className="p-8 bg-muted/30 border-2 border-red-500/20 rounded-3xl group transition-all hover:bg-muted/50">
-                                                    <div className="flex items-center gap-4 mb-6">
-                                                        <div className="w-12 h-12 bg-red-500/10 rounded-2xl flex items-center justify-center">
-                                                            <Lock className="w-6 h-6 text-red-500" />
-                                                        </div>
-                                                        <div>
-                                                            <div className="text-xl font-black text-foreground uppercase tracking-tight">{finding.label}</div>
-                                                            <div className="text-[10px] font-black text-muted-foreground uppercase mt-1 tracking-widest opacity-60">{finding.file} : Line {finding.line}</div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="p-6 bg-slate-950 rounded-2xl font-mono text-xs text-red-400 overflow-x-auto border-2 border-red-500/10 shadow-inner">
-                                                        <code>{finding.snippet}</code>
-                                                    </div>
-                                                    <div className="mt-6">
-                                                        <button
-                                                            onClick={() => {
-                                                                const findFileByPath = (nodes: FileNode[], path: string): FileNode | null => {
-                                                                    for (const node of nodes) {
-                                                                        if (node.path === path) return node;
-                                                                        if (node.children) {
-                                                                            const found = findFileByPath(node.children, path);
-                                                                            if (found) return found;
-                                                                        }
-                                                                    }
-                                                                    return null;
-                                                                };
-                                                                const target = findFileByPath(files, finding.file);
-                                                                if (target) {
-                                                                    setHighlightLine(finding.line);
-                                                                    setActiveFile(target);
-                                                                    setCurrentView('inspector');
-                                                                }
-                                                            }}
-                                                            className="px-8 py-3 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:shadow-2xl hover:shadow-primary/30 transition-all active:scale-95"
-                                                        >
-                                                            Focus in Inspector
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-center py-32 opacity-20 flex flex-col items-center gap-6">
-                                            <Database className="w-24 h-24 mb-2" />
-                                            <div className="font-black uppercase tracking-[0.4em]">Absolute Data Zero: No Secrets Leak</div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
                         {currentView === 'network' && (
                             <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
                                 <div className="text-center mb-12">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Network Activity</h2>
+                                    <h2 className="mb-2 text-2xl font-semibold tracking-tight text-slate-950">Network activity</h2>
                                     <p className="text-muted-foreground text-lg">External domains and tracking endpoint mapping</p>
                                 </div>
                                 <div className="p-8 bg-card rounded-[2.5rem] border-2 border-border shadow-2xl">
@@ -719,10 +586,10 @@ Generated: ${new Date().toLocaleString()}
                         {currentView === 'files' && (
                             <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
                                 <div className="text-center mb-12">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Filesystem Architecture</h2>
+                                    <h2 className="mb-2 text-2xl font-semibold tracking-tight text-slate-950">Package files</h2>
                                     <p className="text-muted-foreground text-lg">Complete mapping of extension package internals</p>
                                 </div>
-                                <div className="h-[700px] border-2 border-border rounded-[3rem] overflow-hidden shadow-2xl bg-card">
+                                    <div className="h-[700px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                                     <FileExplorer
                                         files={files}
                                         onFileSelect={(f) => { setActiveFile(f); setCurrentView('inspector'); }}
@@ -734,90 +601,8 @@ Generated: ${new Date().toLocaleString()}
                             </div>
                         )}
 
-                        {currentView === 'quality' && (
-                            <div className="max-w-5xl mx-auto space-y-12 animate-in fade-in duration-700">
-                                <div className="text-center mb-6">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Code Analytics</h2>
-                                    <p className="text-muted-foreground text-lg">Quantitative analysis of source quality and complexity</p>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div className="p-12 bg-card rounded-[3rem] border-2 border-border flex flex-col items-center justify-center text-center shadow-xl">
-                                        <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-8">
-                                            <Activity className="w-12 h-12 text-primary" />
-                                        </div>
-                                        <div className="text-7xl font-black text-foreground mb-2">{(100 - (data.audit.codeQuality?.obfuscationScore || 0)).toFixed(0)}%</div>
-                                        <div className="text-xs font-black text-muted-foreground uppercase tracking-widest opacity-60">Readability Index</div>
-                                    </div>
-                                    <div className="p-10 bg-card rounded-[3rem] border-2 border-border space-y-8 shadow-xl">
-                                        <div className="flex justify-between items-center bg-muted/30 p-4 rounded-2xl border-2 border-border/50">
-                                            <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Obfuscation Detection</span>
-                                            <span className="text-xl font-black text-foreground">{data.audit.codeQuality?.obfuscatedFiles || 0} Files</span>
-                                        </div>
-                                        <div className="space-y-4">
-                                            <div className="h-6 bg-muted rounded-full overflow-hidden border-2 border-border/20">
-                                                <div
-                                                    className="h-full bg-linear-to-r from-primary to-indigo-500 rounded-full transition-all duration-1000"
-                                                    style={{ width: `${data.audit.codeQuality?.obfuscationScore || 0}%` }}
-                                                />
-                                            </div>
-                                            <div className="flex justify-between text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                                                <span>Clean</span>
-                                                <span>Obfuscated</span>
-                                            </div>
-                                        </div>
-                                        <div className="p-6 bg-primary/5 rounded-2xl border-2 border-primary/10">
-                                            <p className="text-[10px] text-muted-foreground italic font-medium leading-relaxed">
-                                                High obfuscation levels often indicate intentional attempts to conceal malicious bytecode or clandestine data exfiltration logic.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {currentView === 'comparison' && (
-                            <div className="max-w-5xl mx-auto space-y-12 animate-in fade-in duration-700">
-                                <div className="text-center mb-6">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Benchmarking</h2>
-                                    <p className="text-muted-foreground text-lg">Performance and reputation comparison metrics</p>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div className="p-10 bg-card rounded-3xl border-2 border-border shadow-xl">
-                                        <h3 className="text-xl font-black uppercase tracking-tight mb-6 flex items-center gap-3">
-                                            <TrendingUp className="w-5 h-5 text-green-500" /> Reputation Rank
-                                        </h3>
-                                        <div className="space-y-6">
-                                            <div className="flex items-center justify-between p-4 bg-muted/20 rounded-xl border border-border/50">
-                                                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Global Percentile</span>
-                                                <span className="text-xl font-black text-foreground">Top 2%</span>
-                                            </div>
-                                            <div className="flex items-center justify-between p-4 bg-muted/20 rounded-xl border border-border/50">
-                                                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">User Trust Factor</span>
-                                                <span className="text-xl font-black text-green-500">Elite</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="p-10 bg-card rounded-3xl border-2 border-border shadow-xl">
-                                        <h3 className="text-xl font-black uppercase tracking-tight mb-6 flex items-center gap-3">
-                                            <Layers className="w-5 h-5 text-primary" /> Dependency Health
-                                        </h3>
-                                        <div className="space-y-4">
-                                            <div className="p-4 bg-muted/20 rounded-xl border border-border/50 flex items-center gap-4">
-                                                <CheckCircle2 className="w-5 h-5 text-green-500" />
-                                                <span className="text-[10px] font-black uppercase tracking-widest">Optimized Asset Bundle</span>
-                                            </div>
-                                            <div className="p-4 bg-muted/20 rounded-xl border border-border/50 flex items-center gap-4">
-                                                <CheckCircle2 className="w-5 h-5 text-green-500" />
-                                                <span className="text-[10px] font-black uppercase tracking-widest">No Deprecated API Calls</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
                         {currentView === 'inspector' && (
-                            <div className="h-[calc(100vh-16rem)] flex overflow-hidden bg-card rounded-[3rem] border-2 border-border shadow-2xl animate-in fade-in duration-700">
+                            <div className="flex h-[calc(100vh-16rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                                 <div className="w-80 shrink-0 border-r-2 border-border bg-muted/40 overflow-hidden flex flex-col">
                                     <FileExplorer
                                         files={files}
@@ -831,7 +616,7 @@ Generated: ${new Date().toLocaleString()}
                                     <div className="p-5 border-b-2 border-border bg-card flex items-center justify-between shadow-sm relative z-10">
                                         <div className="flex items-center gap-3">
                                             <Terminal className="w-4 h-4 text-primary" />
-                                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground">{activeFile?.name || 'Package Root'}</span>
+                                            <span className="text-sm font-medium text-slate-700">{activeFile?.name || 'Package root'}</span>
                                         </div>
                                         {activeFile && (
                                             <span className="text-[9px] font-black px-3 py-1 bg-muted rounded-full text-muted-foreground uppercase tracking-widest border border-border/50">
@@ -845,13 +630,6 @@ Generated: ${new Date().toLocaleString()}
                                             highlightLine={highlightLine}
                                             onSaveContent={handleSaveContent}
                                         />
-                                        {!activeFile && (
-                                            <div className="absolute inset-0 flex flex-col items-center justify-center opacity-10">
-                                                <Search className="w-56 h-56 mb-12 text-foreground" />
-                                                <h3 className="text-7xl font-black uppercase text-foreground leading-none">Code Base</h3>
-                                                <p className="text-sm font-black uppercase tracking-[0.5em] mt-4 text-muted-foreground">Select a file from the explorer</p>
-                                            </div>
-                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -860,10 +638,10 @@ Generated: ${new Date().toLocaleString()}
                         {currentView === 'manifest' && (
                             <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
                                 <div className="text-center mb-12">
-                                    <h2 className="text-5xl font-black text-foreground mb-4 uppercase tracking-tight">Manifest Config</h2>
+                                    <h2 className="mb-2 text-2xl font-semibold tracking-tight text-slate-950">Manifest</h2>
                                     <p className="text-muted-foreground text-lg">Central extension configuration and entry points</p>
                                 </div>
-                                <div className="rounded-[3rem] border-2 border-border overflow-hidden h-[700px] shadow-2xl bg-card">
+                                    <div className="h-[700px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                                     <CodeViewer file={{ name: 'manifest.json', content: JSON.stringify(data.manifest, null, 2), path: 'manifest.json', type: 'file' }} />
                                 </div>
                             </div>

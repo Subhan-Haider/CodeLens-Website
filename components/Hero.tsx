@@ -1,54 +1,27 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import Link from 'next/link';
 import SearchBar from './SearchBar';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function Hero() {
     return (
-        <section className="bg-background py-24 md:py-40 px-6 relative overflow-hidden transition-colors duration-500">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-size-[40px_40px] opacity-[0.2]"></div>
-            <div className="max-w-4xl mx-auto flex flex-col items-center text-center relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="px-6 py-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 font-black text-[10px] uppercase tracking-[0.4em] rounded-full mb-10"
-                >
-                    Professional Source Code Intelligence
-                </motion.div>
-
-                <h1 className="text-4xl sm:text-5xl md:text-8xl font-black text-foreground mb-6 md:mb-8 tracking-tighter leading-tight md:leading-none">
-                    Audit any extension. <br className="hidden md:block" />
-                    <span className="gradient-text">Instant intelligence.</span>
+        <section className="bg-white px-6 pb-20 pt-36 sm:pb-24 sm:pt-44">
+            <div className="mx-auto max-w-3xl text-center">
+                <h1 className="text-4xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-6xl">
+                    Understand what an extension can do.
                 </h1>
-
-                <p className="text-xl md:text-2xl text-muted-foreground mb-16 max-w-2xl font-medium leading-relaxed">
-                    The elite toolkit to inspect source code and scan for threats. 100% on-device. No data ever leaves your machine.
+                <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+                    Paste a store link to inspect its permissions, security signals and source files.
                 </p>
-
-                <div className="w-full max-w-3xl mb-16">
+                <div className="mx-auto mt-8 max-w-2xl">
                     <SearchBar />
                 </div>
-
-                <div className="flex flex-col w-full sm:w-auto sm:flex-row gap-4 justify-center">
-                    <Link href="/discover" className="group w-full sm:w-auto px-10 py-5 bg-foreground text-background rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-indigo-600 hover:text-white transition-all shadow-2xl flex items-center justify-center gap-3">
-                        <span>Explore Library</span>
-                        <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </svg>
-                    </Link>
-                    <a href="https://github.com/Subhan-Haider/CodeLens-Website" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto px-10 py-5 bg-card text-foreground rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-muted border border-border shadow-xl transition-all flex items-center justify-center gap-3">
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                            <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-                        </svg>
-                        <span>View Source</span>
+                <p className="mt-4 text-sm text-slate-500">Chrome, Edge and Firefox · Analysis runs on your device</p>
+                <div className="mt-7 flex flex-wrap justify-center gap-3">
+                    <a href="https://chromewebstore.google.com/detail/ehaocblggffmileeoeoiafpfjegonhjj" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-slate-50">
+                        Get the Chrome extension <ArrowUpRight className="h-4 w-4 text-slate-400" />
                     </a>
-                </div>
-
-                <div className="mt-20 flex flex-wrap justify-center gap-12 text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-                    <span>🛡️ Safety Guaranteed</span>
-                    <span>🔒 Local-Only Engine</span>
-                    <span>🌐 Cross-Store API</span>
+                    <a href="https://microsoftedge.microsoft.com/addons/detail/codelens-extension-sourc/dmgopgfalpffbbkfnjmmaophkkedaclg" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-slate-50">
+                        Get the Edge extension <ArrowUpRight className="h-4 w-4 text-slate-400" />
+                    </a>
                 </div>
             </div>
         </section>

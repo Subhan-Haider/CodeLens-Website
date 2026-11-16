@@ -37,21 +37,21 @@ export default function SearchBar() {
 
     return (
         <div className="w-full relative">
-            <form onSubmit={handleAnalyze} className="flex flex-col md:flex-row gap-3">
+            <form onSubmit={handleAnalyze} className="flex flex-col gap-2 sm:flex-row">
                 <div className="flex-1 relative">
-                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                     <input
                         type="text"
                         value={url}
                         onChange={(e) => setUrl(e.target.value)}
-                        placeholder="Paste extension store URL..."
-                        className={`w-full bg-card border ${error ? 'border-red-300 ring-2 ring-red-100/20' : 'border-border'} rounded-2xl pl-14 pr-6 py-5 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-lg font-medium shadow-sm`}
+                        placeholder="Paste a Chrome, Edge or Firefox extension link"
+                        className={`w-full border-2 ${error ? 'border-red-400 ring-2 ring-red-100' : 'border-indigo-200 shadow-sm hover:border-indigo-300'} rounded-xl bg-white pl-12 pr-4 py-4 text-base text-slate-900 placeholder:text-slate-400 transition-all focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15`}
                     />
                 </div>
                 <button
                     type="submit"
                     disabled={loading}
-                    className="px-10 py-5 bg-primary text-white font-black uppercase text-xs tracking-widest rounded-2xl hover:bg-primary/90 transition-all flex items-center justify-center gap-3 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-primary/10 min-w-[180px]"
+                    className="px-6 py-4 bg-indigo-600 text-white font-semibold text-sm rounded-xl hover:bg-indigo-700 transition-all flex items-center justify-center gap-2 active:scale-[.98] disabled:opacity-70 disabled:cursor-not-allowed shadow-sm min-w-[145px]"
                 >
                     {loading ? (
                         <>

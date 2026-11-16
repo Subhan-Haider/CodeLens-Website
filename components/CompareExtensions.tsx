@@ -33,11 +33,11 @@ export default function CompareExtensions() {
     return (
         <div className="w-full">
             <div className="mb-8">
-                <h2 className="text-3xl font-black uppercase tracking-tight text-slate-900 mb-2">Compare Extensions</h2>
-                <p className="text-slate-500">Analyze multiple extensions side-by-side to make informed decisions</p>
+                <h2 className="mb-2 text-2xl font-semibold tracking-tight text-slate-950">Compare extensions</h2>
+                <p className="text-sm leading-6 text-slate-600">Compare package findings side by side. The current preview uses sample values.</p>
             </div>
 
-            <div className="flex gap-3 mb-8">
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row">
                 <div className="flex-1 relative">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                     <input
@@ -45,35 +45,35 @@ export default function CompareExtensions() {
                         value={inputUrl}
                         onChange={(e) => setInputUrl(e.target.value)}
                         placeholder="Paste extension URL to compare..."
-                        className="w-full bg-white border border-slate-200 rounded-xl pl-12 pr-6 py-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+                        className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/10"
                     />
                 </div>
                 <button
                     onClick={addExtension}
-                    className="px-8 py-4 bg-indigo-600 text-white font-bold uppercase text-xs tracking-wider rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200"
+                    className="rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
                 >
                     Add to Compare
                 </button>
             </div>
 
             {extensions.length > 0 && (
-                <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div className="overflow-x-auto">
                         <table className="w-full">
-                            <thead className="bg-slate-50 border-b border-slate-200">
+                            <thead className="border-b border-slate-200 bg-slate-50/70">
                                 <tr>
-                                    <th className="px-6 py-4 text-left text-xs font-black uppercase tracking-wider text-slate-500">Extension</th>
-                                    <th className="px-6 py-4 text-center text-xs font-black uppercase tracking-wider text-slate-500">Risk Score</th>
-                                    <th className="px-6 py-4 text-center text-xs font-black uppercase tracking-wider text-slate-500">Permissions</th>
-                                    <th className="px-6 py-4 text-center text-xs font-black uppercase tracking-wider text-slate-500">Trackers</th>
-                                    <th className="px-6 py-4 text-center text-xs font-black uppercase tracking-wider text-slate-500">Action</th>
+                                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500">Extension</th>
+                                    <th className="px-5 py-3.5 text-center text-xs font-semibold text-slate-500">Risk score</th>
+                                    <th className="px-5 py-3.5 text-center text-xs font-semibold text-slate-500">Permissions</th>
+                                    <th className="px-5 py-3.5 text-center text-xs font-semibold text-slate-500">Trackers</th>
+                                    <th className="px-5 py-3.5 text-center text-xs font-semibold text-slate-500">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {extensions.map((ext, index) => (
-                                    <tr key={index} className="hover:bg-slate-50 transition-colors">
+                                    <tr key={index} className="transition-colors hover:bg-slate-50/70">
                                         <td className="px-6 py-4">
-                                            <div className="font-bold text-slate-900">{ext.name}</div>
+                                            <div className="text-sm font-medium text-slate-900">{ext.name}</div>
                                         </td>
                                         <td className="px-6 py-4 text-center">
                                             <div className="flex items-center justify-center gap-2">
@@ -112,9 +112,9 @@ export default function CompareExtensions() {
             )}
 
             {extensions.length === 0 && (
-                <div className="text-center py-20 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
-                    <TrendingUp className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-400 font-bold">Add extensions to start comparing</p>
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
+                    <TrendingUp className="mx-auto mb-4 h-10 w-10 text-slate-300" />
+                    <p className="text-sm font-medium text-slate-600">Add an extension to start comparing</p>
                 </div>
             )}
         </div>

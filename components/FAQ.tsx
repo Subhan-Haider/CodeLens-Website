@@ -33,31 +33,28 @@ export default function FAQ() {
     ];
 
     return (
-        <section className="py-24 bg-muted/20">
-            <div className="max-w-4xl mx-auto px-6">
-                <div className="text-center mb-16">
-                    <h2 className="text-4xl sm:text-5xl font-black mb-4 uppercase tracking-tight">
-                        <span className="gradient-text">F.A.Q</span>
-                    </h2>
-                    <p className="text-xl text-muted-foreground font-medium">
-                        Common questions about CodeLens
-                    </p>
+        <section className="border-t border-slate-100 bg-white px-6 py-24 sm:py-28">
+            <div className="mx-auto max-w-3xl">
+                <div className="mb-10">
+                    <p className="mb-3 text-sm font-semibold text-indigo-600">Common questions</p>
+                    <h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">A few things to know.</h2>
+                    <p className="mt-3 text-base text-slate-600">Details about how CodeLens works and what it can inspect.</p>
                 </div>
 
-                <div className="space-y-4">
+                <div className="divide-y divide-slate-200 border-y border-slate-200">
                     {faqs.map((faq, index) => (
-                        <div key={index} className="bg-card rounded-2xl overflow-hidden border-2 border-border shadow-sm">
+                        <div key={index} className="bg-white">
                             <button
                                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                                className="w-full p-6 text-left flex items-center justify-between hover:bg-muted/50 transition-colors"
+                                className="flex w-full items-center justify-between py-5 text-left transition-colors hover:text-indigo-700"
                             >
-                                <h3 className="text-xl font-black tracking-tight text-foreground pr-8">{faq.question}</h3>
+                                <h3 className="pr-8 text-base font-semibold tracking-tight text-slate-900">{faq.question}</h3>
                                 <span className={`text-xs transition-transform text-muted-foreground ${openIndex === index ? 'rotate-180' : ''}`}>
                                     ▼
                                 </span>
                             </button>
                             {openIndex === index && (
-                                <div className="px-6 pb-6 text-muted-foreground font-medium leading-relaxed">
+                                <div className="max-w-2xl pb-5 pr-10 text-sm leading-6 text-slate-600">
                                     {faq.answer}
                                 </div>
                             )}

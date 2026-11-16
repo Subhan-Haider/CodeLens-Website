@@ -17,12 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.8,
         },
         {
-            url: `${baseUrl}/discover`,
-            lastModified: new Date(),
-            changeFrequency: 'daily',
-            priority: 0.9,
-        },
-        {
             url: `${baseUrl}/compare`,
             lastModified: new Date(),
             changeFrequency: 'weekly',
@@ -51,12 +45,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
             lastModified: new Date(),
             changeFrequency: 'monthly',
             priority: 0.5,
-        },
-        {
-            url: `${baseUrl}/settings`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.3,
         },
         {
             url: `${baseUrl}/uninstall`,

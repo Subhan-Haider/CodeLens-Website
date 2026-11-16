@@ -37,7 +37,7 @@ export default function PrivacyPage() {
                 <section>
                     <h2 className="text-2xl font-black uppercase tracking-tight mb-6">5. Your Rights</h2>
                     <p className="text-slate-600 leading-relaxed font-medium">
-                        You have the right to request the deletion of any cached analysis reports associated with your extensions. Contact our privacy officer at support@subhan.tech.
+                        You have the right to request the deletion of any cached analysis reports associated with your extensions. Contact us through the <a href="https://support.subhanh.com/" className="text-indigo-600 underline underline-offset-2">support page</a>.
                     </p>
                 </section>
             </div>

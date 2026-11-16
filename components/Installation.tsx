@@ -1,82 +1,63 @@
+import { ArrowUpRight, Download, Search, ShieldCheck } from 'lucide-react';
+import Image from 'next/image';
+
+const stores = [
+    { 
+        name: 'Chrome Web Store', 
+        label: 'Chrome', 
+        url: 'https://chromewebstore.google.com/detail/ehaocblggffmileeoeoiafpfjegonhjj',
+        icon: '/chrome.svg'
+    },
+    { 
+        name: 'Microsoft Edge Add-ons', 
+        label: 'Microsoft Edge', 
+        url: 'https://microsoftedge.microsoft.com/addons/detail/codelens-extension-sourc/dmgopgfalpffbbkfnjmmaophkkedaclg',
+        icon: '/edge.svg'
+    },
+    { 
+        name: 'GitHub Releases', 
+        label: 'GitHub', 
+        url: 'https://github.com/Subhan-Haider/CodeLens-Website/releases',
+        icon: '/github.svg'
+    },
+];
+
 export default function Installation() {
-    const stores = [
-        {
-            name: 'Chrome Web Store',
-            logo: '🌐',
-            url: 'https://chromewebstore.google.com/detail/ehaocblggffmileeoeoiafpfjegonhjj',
-            color: 'from-blue-500 to-blue-700'
-        },
-        {
-            name: 'Microsoft Edge Add-ons',
-            logo: '🔷',
-            url: 'https://microsoftedge.microsoft.com/addons/detail/codelens-extension-sourc/dmgopgfalpffbbkfnjmmaophkkedaclg',
-            color: 'from-cyan-500 to-blue-600'
-        },
-        {
-            name: 'GitHub Releases',
-            logo: '📦',
-            url: 'https://github.com/Subhan-Haider/CodeLens-Website/releases',
-            color: 'from-gray-600 to-gray-800'
-        }
+    const steps = [
+        { icon: Download, title: 'Install CodeLens', text: 'Add the extension from your browser’s official store.' },
+        { icon: Search, title: 'Paste a store link', text: 'Copy the listing URL for the extension you want to review.' },
+        { icon: ShieldCheck, title: 'Review with confidence', text: 'Explore permissions, source files and security findings.' },
     ];
-
-    return (
-        <section id="installation" className="py-24 bg-background">
-            <div className="max-w-6xl mx-auto px-6">
-                <div className="text-center mb-16">
-                    <h2 className="text-5xl font-headline font-bold mb-4">
-                        <span className="gradient-text">Get Started</span>
-                    </h2>
-                    <p className="text-xl text-muted-foreground">
-                        Install CodeLens on your favorite browser in seconds
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-                    {stores.map((store, index) => (
-                        <a
-                            key={index}
-                            href={store.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="glass p-8 rounded-2xl hover:border-primary/50 transition-all transform hover:scale-105 text-center group"
-                        >
-                            <div className="text-6xl mb-4">{store.logo}</div>
-                            <h3 className="text-xl font-headline font-bold mb-4 text-foreground">{store.name}</h3>
-                            <div className={`inline-block px-6 py-3 bg-linear-to-r ${store.color} text-white rounded-lg font-semibold group-hover:shadow-lg transition-all`}>
-                                Install Now
-                            </div>
-                        </a>
-                    ))}
-                </div>
-
-                <div className="glass p-8 rounded-2xl">
-                    <h3 className="text-2xl font-headline font-bold mb-6 text-center text-foreground">Quick Start Guide</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-                        <div className="text-center">
-                            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span className="text-2xl font-bold text-primary">1</span>
-                            </div>
-                            <h4 className="font-semibold mb-2 text-foreground">Install Extension</h4>
-                            <p className="text-muted-foreground text-sm">Click the install button for your browser</p>
+    return <section id="installation" className="border-y border-slate-100 bg-white px-6 py-24 sm:py-28">
+        <div className="mx-auto max-w-6xl">
+            <div className="mx-auto mb-12 max-w-2xl text-center"><p className="mb-3 text-sm font-semibold text-indigo-600">Get started</p><h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">A better view of your browser.</h2><p className="mt-4 text-base leading-7 text-slate-600">Install CodeLens in a few clicks, then inspect any supported public extension.</p></div>
+            <div className="grid gap-4 md:grid-cols-3">
+                {stores.map((store) => (
+                    <a 
+                        key={store.name} 
+                        href={store.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-indigo-200 hover:shadow-lg hover:shadow-slate-900/[0.04]"
+                    >
+                        <div className="flex items-center gap-3.5">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50 p-2 transition group-hover:scale-105 group-hover:bg-slate-100/80">
+                                <Image src={store.icon} alt={store.label} width={24} height={24} className="h-6 w-6 object-contain" />
+                            </span>
+                            <span>
+                                <span className="mb-0.5 block text-xs font-medium text-slate-500">Available on</span>
+                                <span className="font-semibold text-slate-900">{store.name}</span>
+                            </span>
                         </div>
-                        <div className="text-center">
-                            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span className="text-2xl font-bold text-primary">2</span>
-                            </div>
-                            <h4 className="font-semibold mb-2 text-foreground">Paste Extension Link</h4>
-                            <p className="text-muted-foreground text-sm">Copy any extension URL from the web store</p>
-                        </div>
-                        <div className="text-center">
-                            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span className="text-2xl font-bold text-primary">3</span>
-                            </div>
-                            <h4 className="font-semibold mb-2 text-foreground">Analyze & Download</h4>
-                            <p className="text-muted-foreground text-sm">View code, check security, export to GitHub</p>
-                        </div>
-                    </div>
-                </div>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition group-hover:bg-indigo-50 group-hover:text-indigo-600">
+                            <ArrowUpRight className="h-4 w-4" />
+                        </span>
+                    </a>
+                ))}
             </div>
-        </section>
-    );
+            <div className="mt-16 grid gap-8 border-t border-slate-200 pt-10 md:grid-cols-3">
+                {steps.map(({ icon: Icon, title, text }, i) => <div key={title} className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Icon className="h-5 w-5" /></span><div><p className="mb-1 text-xs font-semibold text-indigo-600">STEP 0{i + 1}</p><h3 className="font-semibold text-slate-900">{title}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{text}</p></div></div>)}
+            </div>
+        </div>
+    </section>;
 }

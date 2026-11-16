@@ -2,26 +2,26 @@ import Image from 'next/image';
 
 export default function Footer() {
     return (
-        <footer className="bg-card border-t border-border py-20 px-6">
-            <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
+        <footer className="border-t border-slate-200 bg-white px-6 py-12">
+            <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 md:flex-row">
                 <div className="text-center md:text-left">
                     <div className="flex items-center gap-3 justify-center md:justify-start mb-4">
-                        <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center overflow-hidden border border-border/50">
-                            <Image src="/icon.png" alt="CodeLens Logo" width={32} height={32} className="w-8 h-8 object-contain" />
+                        <div className="flex items-center justify-center overflow-hidden rounded-lg">
+                            <Image src="/icon.png" alt="CodeLens Logo" width={30} height={30} className="h-[30px] w-[30px] object-contain" />
                         </div>
-                        <h3 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">CodeLens</h3>
+                        <h3 className="text-lg font-semibold tracking-tight text-slate-950">CodeLens</h3>
                     </div>
-                    <p className="text-muted-foreground text-sm max-w-sm font-medium">The elite toolkit for browser extension security. 100% private, on-device analysis.</p>
+                    <p className="max-w-sm text-sm text-slate-500">A private, on-device toolkit for browser extension security.</p>
                 </div>
-                <div className="flex gap-10 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
-                    <a href="/privacy" className="hover:text-indigo-500 transition-colors">Privacy</a>
-                    <a href="/terms" className="hover:text-indigo-500 transition-colors">Terms</a>
-                    <a href="/sitemap.xml" className="hover:text-indigo-500 transition-colors">Sitemap</a>
-                    <a href="https://github.com/Subhan-Haider/CodeLens-Website" className="hover:text-indigo-500 transition-colors">GitHub Source</a>
-                    <a href="mailto:support@subhan.tech" className="hover:text-indigo-500 transition-colors">Support</a>
+                <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-slate-500">
+                    <a href="/privacy" className="hover:text-indigo-600 transition-colors">Privacy</a>
+                    <a href="/terms" className="hover:text-indigo-600 transition-colors">Terms</a>
+                    <a href="/docs" className="hover:text-indigo-600 transition-colors">Docs</a>
+                    <a href="https://about.subhanh.com/" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors">About</a>
+                    <a href="https://support.subhanh.com/" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors">Support</a>
                 </div>
-                <div className="text-muted-foreground/40 text-[10px] font-black uppercase tracking-widest bg-muted px-4 py-2 rounded-lg border border-border/50">
-                    v2.5 // PRODUCTION
+                <div className="text-xs text-slate-400">
+                    © 2026 CodeLens
                 </div>
             </div>
         </footer>

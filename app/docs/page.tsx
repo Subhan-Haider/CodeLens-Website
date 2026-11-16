@@ -1,126 +1,18 @@
+import Link from 'next/link';
+import { ArrowRight, Code2, Download, ShieldCheck, Search } from 'lucide-react';
+
+const features = [
+    { icon: Code2, title: 'Source code viewer', text: 'Browse files in an extension package with syntax highlighting and file navigation.' },
+    { icon: ShieldCheck, title: 'Security analysis', text: 'Review permission requests and code patterns surfaced by the analyzer.' },
+    { icon: Download, title: 'Package export', text: 'Download supported extension packages for offline study.' },
+];
+
 export default function DocsPage() {
-    return (
-        <div className="min-h-screen bg-linear-to-b from-black to-gray-900 py-24">
-            <div className="max-w-4xl mx-auto px-6">
-                <h1 className="text-6xl font-headline font-bold mb-8 gradient-text">Documentation</h1>
-
-                <div className="space-y-12">
-                    <section>
-                        <h2 className="text-3xl font-headline font-bold mb-4">Getting Started</h2>
-                        <div className="glass p-6 rounded-xl">
-                            <p className="text-gray-300 mb-4">
-                                CodeLens is a powerful browser extension that lets you analyze, download, and inspect the source code of any publicly available browser extension.
-                            </p>
-                            <ol className="list-decimal list-inside space-y-2 text-gray-300">
-                                <li>Install CodeLens from your browser's extension store</li>
-                                <li>Copy the URL of any extension you want to analyze</li>
-                                <li>Paste the URL into CodeLens</li>
-                                <li>View source code, security analysis, and more!</li>
-                            </ol>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h2 className="text-3xl font-headline font-bold mb-4">Features</h2>
-                        <div className="space-y-4">
-                            <div className="glass p-6 rounded-xl">
-                                <h3 className="text-xl font-semibold mb-2">🔍 Source Code Viewer</h3>
-                                <p className="text-gray-300">
-                                    View and navigate extension source code with syntax highlighting, line numbers, and auto-beautification for minified code.
-                                </p>
-                            </div>
-
-                            <div className="glass p-6 rounded-xl">
-                                <h3 className="text-xl font-semibold mb-2">🛡️ Security Analysis</h3>
-                                <p className="text-gray-300">
-                                    Automated security scanning detects dangerous patterns like eval(), innerHTML, and script injection. Get a security score from 0-100.
-                                </p>
-                            </div>
-
-                            <div className="glass p-6 rounded-xl">
-                                <h3 className="text-xl font-semibold mb-2">📦 Download & Export</h3>
-                                <p className="text-gray-300">
-                                    Download extension source as ZIP or push directly to GitHub with one click. Perfect for archiving or studying extensions.
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h2 className="text-3xl font-headline font-bold mb-4">Keyboard Shortcuts</h2>
-                        <div className="glass p-6 rounded-xl">
-                            <div className="grid md:grid-cols-2 gap-4">
-                                <div>
-                                    <kbd className="px-3 py-1 bg-black rounded text-sm">Ctrl + P</kbd>
-                                    <span className="ml-3 text-gray-300">Quick file search</span>
-                                </div>
-                                <div>
-                                    <kbd className="px-3 py-1 bg-black rounded text-sm">Ctrl + F</kbd>
-                                    <span className="ml-3 text-gray-300">Find in file</span>
-                                </div>
-                                <div>
-                                    <kbd className="px-3 py-1 bg-black rounded text-sm">Ctrl + K</kbd>
-                                    <span className="ml-3 text-gray-300">Command palette</span>
-                                </div>
-                                <div>
-                                    <kbd className="px-3 py-1 bg-black rounded text-sm">Ctrl + B</kbd>
-                                    <span className="ml-3 text-gray-300">Toggle sidebar</span>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h2 className="text-3xl font-headline font-bold mb-4">Privacy & Security</h2>
-                        <div className="glass p-6 rounded-xl">
-                            <p className="text-gray-300 mb-4">
-                                CodeLens is built with privacy as the top priority:
-                            </p>
-                            <ul className="space-y-2 text-gray-300">
-                                <li className="flex items-start gap-2">
-                                    <span className="text-accent-green">✓</span>
-                                    <span>All processing happens locally in your browser</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <span className="text-accent-green">✓</span>
-                                    <span>No data is sent to external servers</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <span className="text-accent-green">✓</span>
-                                    <span>No tracking or analytics</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <span className="text-accent-green">✓</span>
-                                    <span>100% open source - verify the code yourself</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h2 className="text-3xl font-headline font-bold mb-4">Support</h2>
-                        <div className="glass p-6 rounded-xl">
-                            <p className="text-gray-300 mb-4">
-                                Need help? Have questions? We're here for you:
-                            </p>
-                            <div className="flex flex-col gap-3">
-                                <a href="https://github.com/Subhan-Haider/CodeLens-Website/issues" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                                    → Report an issue on GitHub
-                                </a>
-                                <a href="https://github.com/Subhan-Haider/CodeLens-Website/discussions" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                                    → Join the discussion
-                                </a>
-                                <a href="mailto:support@subhan.tech" className="text-primary hover:underline">
-                                    → Contact Support (support@subhan.tech)
-                                </a>
-                                <a href="/" className="text-primary hover:underline">
-                                    → Back to homepage
-                                </a>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-            </div>
-        </div>
-    );
+    return <main className="min-h-screen bg-white px-6 pb-24 pt-32 text-slate-900"><div className="mx-auto max-w-5xl">
+        <div className="mb-14 max-w-3xl"><p className="mb-3 text-sm font-semibold text-indigo-600">CodeLens guide</p><h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Documentation</h1><p className="mt-4 text-lg leading-8 text-slate-600">Learn how to inspect a browser extension package and understand the information CodeLens presents.</p></div>
+        <section className="mb-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><h2 className="text-xl font-semibold">Getting started</h2><ol className="mt-6 grid gap-5 sm:grid-cols-2">{['Install CodeLens from your browser extension store.', 'Copy the public store URL of the extension you want to review.', 'Paste the link into the analyzer on the home page.', 'Review its permissions, security findings and source files.'].map((step, i) => <li key={step} className="flex gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-sm font-semibold text-indigo-700">{i + 1}</span><span className="pt-1 text-sm leading-6 text-slate-600">{step}</span></li>)}</ol></section>
+        <section className="mb-12"><h2 className="mb-5 text-xl font-semibold">What you can do</h2><div className="grid gap-4 md:grid-cols-3">{features.map(({ icon: Icon, title, text }) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6"><span className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Icon className="h-5 w-5" /></span><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{text}</p></article>)}</div></section>
+        <section className="mb-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><h2 className="text-xl font-semibold">Privacy and security</h2><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">Extension analysis is designed to run locally in your browser. Review each finding in context: automated pattern checks can help focus a review, but they do not replace a complete security assessment.</p><ul className="mt-5 space-y-2 text-sm text-slate-600"><li>• No account is required to use the analyzer.</li><li>• Findings are signals for review, not a guarantee that software is safe or unsafe.</li><li>• Source packages may contain code that should only be run in a controlled environment.</li></ul></section>
+        <Link href="/" className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"><Search className="h-4 w-4" /> Analyze an extension <ArrowRight className="h-4 w-4" /></Link>
+    </div></main>;
 }

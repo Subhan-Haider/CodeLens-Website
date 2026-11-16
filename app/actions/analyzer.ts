@@ -7,6 +7,10 @@ export async function fetchExtensionData(url: string) {
         const info = detectStore(url);
         if (!info) throw new Error('Invalid store URL');
 
+        if (info.store === 'opera') {
+            throw new Error('Opera Add-ons are recognized, but package downloads are not supported yet.');
+        }
+
         const downloadUrl = getDownloadUrl(info);
         if (!downloadUrl) throw new Error('Could not generate download URL');
 
@@ -60,13 +64,21 @@ export async function fetchExtensionData(url: string) {
             if (response.status === 404) {
                 throw new Error(`The extension ID "${info.id}" was not found in the ${info.store} store. Please check the URL.`);
             } else if (response.status === 403) {
-                throw new Error(`The ${info.store} store blocked our access. This can happen if the store identifies us as a bot. Please try simulation mode.`);
+                throw new Error(`The ${info.store} store blocked the package download. Please try again later or use a public listing.`);
             }
 
             throw new Error(`Store request failed (${response.status}). The extension might be private, geo-blocked, or removed.`);
         }
 
         const arrayBuffer = await response.arrayBuffer();
+        if (arrayBuffer.byteLength < 2) {
+            throw new Error(`The ${info.store} store returned an empty package. Please check the listing and try again.`);
+        }
+
+        const signature = Buffer.from(arrayBuffer).subarray(0, 4).toString('ascii');
+        if (!signature.startsWith('PK') && signature !== 'Cr24') {
+            throw new Error(`The ${info.store} store returned a page instead of an extension package. The listing may be unavailable or blocked.`);
+        }
         console.log(`[CodeLens] Successfully fetched ${arrayBuffer.byteLength} bytes`);
         const buffer = Buffer.from(arrayBuffer);
 

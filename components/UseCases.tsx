@@ -1,61 +1,12 @@
+import { Code2, GraduationCap, SearchCheck, ShieldCheck } from 'lucide-react';
+
+const useCases = [
+    { icon: SearchCheck, title: 'Security researchers', text: 'Investigate permissions, risky code patterns and extension behavior.' },
+    { icon: Code2, title: 'Developers', text: 'Learn from real packages and understand how browser extensions are built.' },
+    { icon: ShieldCheck, title: 'Privacy advocates', text: 'See what an extension can access before recommending it to others.' },
+    { icon: GraduationCap, title: 'Students and educators', text: 'Use real extension packages to teach secure browser development.' },
+];
+
 export default function UseCases() {
-    const useCases = [
-        {
-            emoji: '🕵️',
-            title: 'Security Researchers',
-            description: 'Audit extensions for vulnerabilities, malware, and privacy violations',
-            features: ['Deep code analysis', 'Permission auditing', 'Network behavior tracking']
-        },
-        {
-            emoji: '🧑💻',
-            title: 'Developers',
-            description: 'Learn from other extensions, debug issues, and improve your own code',
-            features: ['Source code learning', 'Best practices', 'GitHub integration']
-        },
-        {
-            emoji: '🛡️',
-            title: 'Privacy Advocates',
-            description: 'Verify extensions respect user privacy and don\'t track behavior',
-            features: ['Tracking detection', 'Data collection analysis', 'Privacy scoring']
-        },
-        {
-            emoji: '🎓',
-            title: 'Students & Educators',
-            description: 'Study real-world extension code and teach secure development',
-            features: ['Code examples', 'Security patterns', 'Educational reports']
-        }
-    ];
-
-    return (
-        <section className="py-24 bg-muted/30">
-            <div className="max-w-7xl mx-auto px-6">
-                <div className="text-center mb-16">
-                    <h2 className="text-5xl font-headline font-bold mb-4 text-foreground">
-                        Who Uses <span className="gradient-text">CodeLens</span>?
-                    </h2>
-                    <p className="text-xl text-muted-foreground">
-                        Trusted by security professionals, developers, and privacy advocates worldwide
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {useCases.map((useCase, index) => (
-                        <div key={index} className="glass p-8 rounded-2xl hover:border-primary/50 transition-all">
-                            <div className="text-6xl mb-4">{useCase.emoji}</div>
-                            <h3 className="text-2xl font-headline font-bold mb-3 text-foreground">{useCase.title}</h3>
-                            <p className="text-muted-foreground mb-6">{useCase.description}</p>
-                            <ul className="space-y-2">
-                                {useCase.features.map((feature, i) => (
-                                    <li key={i} className="flex items-center gap-2 text-foreground/80">
-                                        <span className="text-primary">→</span>
-                                        <span>{feature}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
+    return <section className="bg-white px-6 py-24 sm:py-28"><div className="mx-auto max-w-6xl"><div className="mb-12 max-w-2xl"><p className="mb-3 text-sm font-semibold text-indigo-600">Built for careful browsing</p><h2 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Useful wherever trust matters.</h2></div><div className="grid gap-4 sm:grid-cols-2">{useCases.map(({ icon: Icon, title, text }) => <article key={title} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-6"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Icon className="h-5 w-5" /></span><div><h3 className="font-semibold text-slate-900">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{text}</p></div></article>)}</div></div></section>;
 }
