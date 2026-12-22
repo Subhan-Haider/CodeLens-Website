@@ -1,234 +1,113 @@
-﻿<div align="center">
-
-<br />
-
-```
- ██████╗ ██████╗ ██████╗ ███████╗██╗     ███████╗███╗   ██╗███████╗
-██╔════╝██╔═══██╗██╔══██╗██╔════╝██║     ██╔════╝████╗  ██║██╔════╝
-██║     ██║   ██║██║  ██║█████╗  ██║     █████╗  ██╔██╗ ██║███████╗
-██║     ██║   ██║██║  ██║██╔══╝  ██║     ██╔══╝  ██║╚██╗██║╚════██║
-╚██████╗╚██████╔╝██████╔╝███████╗███████╗███████╗██║ ╚████║███████║
- ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚══════╝╚══════╝╚═╝  ╚═══╝╚══════╝
-```
-
-### 🔍 Audit Browser Extensions. Before They Audit You.
-
-<p>
-  <a href="https://codelens.site"><img src="https://img.shields.io/badge/🌐_Live_Site-codelens.site-e91e63?style=for-the-badge" alt="Live Site" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License" /></a>
+<p align="center">
+  <img src="public/codelens.svg" width="76" height="76" alt="CodeLens logo">
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Framer_Motion-12-FF0055?style=flat-square&logo=framer&logoColor=white" alt="Framer Motion" />
-  <img src="https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
-</p>
-
-<br />
+<h1 align="center">CodeLens</h1>
 
 <p align="center">
-  <a href="#-features">Features</a> &nbsp;•&nbsp;
-  <a href="#-pages">Pages</a> &nbsp;•&nbsp;
-  <a href="#-architecture">Architecture</a> &nbsp;•&nbsp;
-  <a href="#-getting-started">Get Started</a> &nbsp;•&nbsp;
-  <a href="#-contributing">Contributing</a>
+  Inspect browser extensions before you install them.<br>
+  Read the source, review permissions, and compare findings across Chrome, Edge, and Firefox.
 </p>
 
-</div>
+<p align="center">
+  <a href="https://codelens.site">Open CodeLens</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="https://codelens.site/docs">Documentation</a>
+</p>
 
----
+![CodeLens homepage with the extension store URL field and Analyze button](docs/screenshots/home.png)
 
-## 🔮 What is CodeLens?
+## Inspect an extension
 
-**CodeLens** is a professional browser extension intelligence platform. It lets you **inspect, audit, and compare** browser extensions (`.crx`, `.xpi`) before you install them — exposing hidden trackers, leaked API keys, risky permissions, and obfuscated code in seconds.
+1. Copy a public listing URL from the Chrome Web Store, Microsoft Edge Add-ons, or Firefox Add-ons.
+2. Paste it into [CodeLens](https://codelens.site) and choose **Analyze**. The web app works without a browser add-on.
+3. Read the findings in **Overview**, then check **Manifest** for requested permissions and **Inspector** for the code that uses them.
+4. Export a TXT or JSON report, or open [Compare](https://codelens.site/compare) and add another listing to compare the results.
 
-> *"Don't trust an extension you haven't audited."*
+For direct access from store pages, install the optional [Chrome extension](https://chromewebstore.google.com/detail/ehaocblggffmileeoeoiafpfjegonhjj) or [Edge add-on](https://microsoftedge.microsoft.com/addons/detail/codelens-extension-sourc/dmgopgfalpffbbkfnjmmaophkkedaclg).
 
----
+## Screenshots
 
-## ✨ Features
+The screenshots show the web app running locally. The analysis and comparison views use fictional sample packages. Select any image to see it at full size.
 
-| 🛡️ Security Auditing | ⚡ Performance | 🎨 Experience |
-|---|---|---|
-| Manifest V3 Validation | In-memory processing (zero persistence) | Neural Dark design system |
-| Permission risk mapping | Sub-2s analysis for 1MB extensions | Syntax-highlighted code viewer |
-| Hardcoded secrets scanner | Vercel Edge Runtime deployed | Smooth Framer Motion animations |
-| Network & URL extraction | 0.4s First Contentful Paint | Fully responsive layout |
-| Obfuscation level scoring | 100/100 SEO score | Accessible & keyboard-friendly |
+| Overview | Compare |
+| --- | --- |
+| [![Safety score, findings, and report exports](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Three sample extensions compared by safety score, permissions, and trackers](docs/screenshots/compare.png)](docs/screenshots/compare.png) |
+| **Source inspector** | **Manifest** |
+| [![File tree and highlighted JavaScript source](docs/screenshots/inspector.png)](docs/screenshots/inspector.png) | [![Permission list beside the manifest JSON](docs/screenshots/manifest.png)](docs/screenshots/manifest.png) |
+| **Audio preview** | **Documentation** |
+| [![MP3 playback with looping, speed controls, and download](docs/screenshots/audio.png)](docs/screenshots/audio.png) | [![Getting started guide with section navigation](docs/screenshots/docs.png)](docs/screenshots/docs.png) |
 
----
+<details>
+<summary>Mobile dashboard</summary>
 
-## 📄 Pages
+<p align="center">
+  <a href="docs/screenshots/mobile.png"><img src="docs/screenshots/mobile.png" width="320" alt="CodeLens overview on a phone with five analysis tabs"></a>
+</p>
 
-```
-/               → Landing page with hero, features, and CTA
-/analyze        → Core analyzer engine — paste URL or upload CRX/XPI
-/discover       → Browse & search trending extensions with safety badges
-/compare        → Side-by-side diff of two extension versions
-/docs           → Usage guides and API reference
-/settings       → Preferences and theme options
-/privacy        → Privacy policy
-/terms          → Terms of service
-/dmca           → DMCA notice
-/uninstall      → Uninstall flow page
-```
+</details>
 
----
+## How to read the results
 
-## 🏗️ Architecture
+The server retrieves the extension package from the store. The browser unpacks the files and runs static checks against the manifest and source code.
 
-```mermaid
-graph TD
-    User["👤 User"] -->|HTTPS| CDN["Vercel Edge Network"]
-    CDN -->|App Router| App["CodeLens Next.js App"]
+| View | What to look for |
+| --- | --- |
+| **Overview** | A higher safety score means fewer or lower-weight findings under the current checks. Read the individual findings before drawing conclusions. |
+| **Network** | Search domain names referenced in the package. A reference alone does not establish that the extension contacted that domain. |
+| **Files** | Explore folders, search filenames, and review the file-type breakdown. |
+| **Inspector** | Read source and preview images, audio, or video. Playback depends on browser codec support. |
+| **Manifest** | Review declared permissions, host access, and entry points alongside the JSON. |
 
-    subgraph Frontend
-        App --> UI["UI Components (React 19)"]
-        App --> Anim["Animations (Framer Motion)"]
-    end
+Automated checks can miss issues or flag harmless patterns. A score of 100 does not guarantee safety. Edits in the inspector stay in the current session. Package downloads use the original archive.
 
-    subgraph Analysis Engine
-        App -->|Stream| Logic["Security Logic Engine"]
-        Logic -->|Fetch| Store["Chrome / Edge Web Store"]
-        Logic -->|JSZip| FS["In-Memory File System"]
-        FS --> Scanner["Secrets & Permission Scanner"]
-        Scanner --> Score["Heuristic Risk Score (0-100)"]
-    end
+## Run locally
 
-    subgraph Output
-        Score --> Report["JSON Report"]
-    end
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js** `>= 20`
-- **npm**, **pnpm**, or **yarn**
-
-### 1 — Clone
+Use Node.js 20.9 or newer and npm. The repository includes a lockfile.
 
 ```bash
 git clone https://github.com/Subhan-Haider/CodeLens-Website.git
 cd CodeLens-Website
-```
-
-### 2 — Install
-
-```bash
-npm install
-# or
-pnpm install
-```
-
-### 3 — Configure Environment
-
-Create a `.env.local` file in the project root:
-
-```env
-# Optional — raises Chrome Web Store API rate limits
-GITHUB_TOKEN=your_github_token_here
-```
-
-### 4 — Run
-
-```bash
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [localhost:3000](http://localhost:3000). To explore the dashboard without fetching a store package, open the [built-in simulation](http://localhost:3000/analyze?url=demo&demo=true). Its example findings are synthetic and differ from the screenshot fixtures.
 
-### Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm run start` | Start production server |
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npx tsc --noEmit` | Check TypeScript without generating JavaScript |
 | `npm run lint` | Run ESLint |
+| `npm run build` | Create a production build |
+| `npm start` | Serve the production build after building |
 
----
+## Code map
 
-## 🧩 Tech Stack
+The web app uses Next.js App Router, React, TypeScript, Tailwind CSS, and JSZip.
 
-| Layer | Technology |
-|---|---|
-| **Framework** | [Next.js 16](https://nextjs.org/) — App Router + React Server Components |
-| **Language** | [TypeScript 5](https://www.typescriptlang.org/) |
-| **Styling** | [Tailwind CSS 4](https://tailwindcss.com/) + custom Neural Dark design tokens |
-| **Animations** | [Framer Motion 12](https://www.framer.com/motion/) |
-| **Icons** | [Lucide React](https://lucide.dev/) |
-| **Code Highlighting** | [react-syntax-highlighter](https://github.com/react-syntax-highlighter/react-syntax-highlighter) |
-| **Zip Processing** | [JSZip](https://stuk.github.io/jszip/) |
-| **Deployment** | [Vercel](https://vercel.com/) — Edge Runtime |
+- [Store detection](lib/extension-utils.ts) and [package retrieval](app/actions/analyzer.ts) handle store links and downloads.
+- [Analysis engine](lib/analysis-engine.ts) unpacks files, runs the audit, and generates findings.
+- [Dashboard](app/analyze/page.tsx) coordinates the analysis views and report exports.
+- [File explorer](components/CodeExplorer.tsx) and [media preview](components/MediaPreview.tsx) render package contents.
+- [Comparison](components/CompareExtensions.tsx) runs the analyzer for each submitted listing.
+- [Chrome](Chrome%20Extension/) and [Edge](Microsoft%20Edge%20Extension/) contain the companion browser extensions.
 
----
+## Troubleshooting
 
-## 🎨 Design System — *Neural Dark*
+- **Store download fails** — Check that the link opens a public extension listing. If the store rate-limits requests, retry later. Use the simulation above to check the UI independently.
+- **A media preview fails** — Check the file size and browser codec support. Use **Download file** to inspect the original asset when available.
+- **Hydration warnings mention `bis_skin_checked`** — Retry in a clean browser profile. Browser add-ons can modify the page before React loads.
 
-| Token | Value | Role |
-|---|---|---|
-| `--surface` | `#0a0a0a` | Main background |
-| `--surface-alt` | `#171717` | Cards & elevated surfaces |
-| `--primary` | `#e91e63` | Actions & highlights |
-| `--secondary` | `#2196f3` | Info & data |
-| `--success` | `#10b981` | Safe / verified |
-| `--danger` | `#ef4444` | Risk / malware alerts |
-| `--font-sans` | `Outfit` | UI text |
-| `--font-mono` | `JetBrains Mono` | Code & terminal |
+## Contributing
 
----
+Fork the repository, create a branch, and open a pull request against `main`. Include reproduction steps for fixes and desktop and mobile screenshots for visual changes. Follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages.
 
-## ⚠️ Troubleshooting
+For security reports, see the [security policy](SECURITY.md).
 
-<details>
-<summary><b>429 — Rate Limit Exceeded</b></summary>
+## License
 
-The Chrome Web Store has rate-limited your IP. Wait 15 minutes or use a VPN, then retry.
+[MIT](LICENSE) for source code · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for assets
 
-</details>
-
-<details>
-<summary><b>Analysis Failed — Encrypted Extension</b></summary>
-
-Some heavily obfuscated or encrypted extensions cannot be unpacked automatically. Download the `.crx` manually and use the **Upload** feature (coming in v1.2).
-
-</details>
-
----
-
-## 🤝 Contributing
-
-Contributions are always welcome!
-
-1. **Fork** this repository
-2. **Create** a feature branch: `git checkout -b feature/your-feature`
-3. **Commit** your changes: `git commit -m "feat: add your feature"`
-4. **Push** to your fork: `git push origin feature/your-feature`
-5. **Open a Pull Request** against `main`
-
-Please follow [Conventional Commits](https://www.conventionalcommits.org/) for your commit messages.
-
----
-
-## 📄 License
-
-- **Source Code** — [MIT License](LICENSE)
-- **Assets** — [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-
----
-
-<div align="center">
-  <br />
-  <sub>Built with ❤️ by <a href="https://github.com/Subhan-Haider">Subhan Haider</a></sub>
-  <br />
-  <sub><i>"Security is a process, not a product."</i></sub>
-  <br /><br />
-  <a href="https://codelens.site">🌐 codelens.site</a>
-</div>
+Built by [Subhan Haider](https://github.com/Subhan-Haider).
