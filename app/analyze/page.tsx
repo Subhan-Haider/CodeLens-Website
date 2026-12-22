@@ -3,17 +3,23 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
-    Loader2, Shield, Download, Code, FileText, ChevronLeft, AlertTriangle, CheckCircle2,
+    Puzzle, Shield, Download, Code, FileText, ChevronLeft, AlertTriangle, CheckCircle2,
     Activity, Globe, Lock, Terminal, Github, Copy, FileJson, Check, Network, Database,
     Eye, TrendingUp, Award, FileCode, Layers, Zap, BarChart3, PieChart, Clock,
     Users, Star, Flag, ExternalLink, Share2, FileDown, Search, Filter, ChevronDown,
     ChevronUp, Info, AlertCircle, XCircle, Package, Cpu, HardDrive, Wifi, Monitor, Brain
 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { mediaType } from '@/lib/media-types';
+import { extensionIcons } from '@/lib/extension-icons';
+import { FileSummary, ManifestSummary, NetworkPanel } from './AnalysisPanels';
+import AnalysisLoading from './AnalysisLoading';
 import FileExplorer, { CodeViewer, FileNode } from '@/components/CodeExplorer';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { fetchExtensionData } from '@/app/actions/analyzer';
 import {
+    recoverMedia,
     processExtensionBuffer,
     performSecurityAudit,
     resolveExtensionName,
@@ -39,20 +45,45 @@ interface AnalysisData {
     license: any;
     fileStructure: any;
     reputation: { score: number; signals: string[]; verified: boolean };
+    icons: string[];
     smartInsights: any[];
 }
 
 function AnalyzeContent() {
     const searchParams = useSearchParams();
     const url = searchParams.get('url');
+    const [iconIndex, setIconIndex] = useState(0);
+    const [stage, setStage] = useState<0 | 1 | 2>(0);
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState<AnalysisData | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const reduceMotion = useReducedMotion();
     const [currentView, setCurrentView] = useState<ViewType>('dashboard');
     const [activeFile, setActiveFile] = useState<any>(null);
     const [highlightLine, setHighlightLine] = useState<number | null>(null);
     const [files, setFiles] = useState<FileNode[]>([]);
     const [copied, setCopied] = useState(false);
+    // Older analysis sessions may contain only a placeholder for binary files.
+    useEffect(() => {
+        const mime = activeFile && mediaType(activeFile.name);
+        if (!data?.buffer || !mime || mime.startsWith('image/') || activeFile.blob?.size || activeFile.recoveryFailed) return;
+        let cancelled = false;
+        const path = activeFile.path;
+        recoverMedia(data.buffer, path).then(blob => {
+            if (cancelled) return;
+            if (!blob.size) throw new Error('Empty file');
+            const restored = { ...activeFile, blob, size: blob.size };
+            const replace = (nodes: FileNode[]): FileNode[] => nodes.map(node =>
+                node.path === path ? restored : node.children ? { ...node, children: replace(node.children) } : node
+            );
+            setFiles(replace);
+            setActiveFile(restored);
+        }).catch(() => {
+            if (!cancelled) setActiveFile({ ...activeFile, recoveryFailed: true });
+        });
+        return () => { cancelled = true; };
+    }, [activeFile, data?.buffer]);
+
     // --- File Handlers ---
     const handleFileCreate = (parentPath: string, type: 'file' | 'folder') => {
         const findTargetNodes = (nodes: FileNode[], path: string): FileNode[] | null => {
@@ -142,11 +173,22 @@ function AnalyzeContent() {
         setFiles(prev => renameNode(prev));
     };
 
-    const handleSaveContent = (path: string, content: string) => {
+    const handleSaveContent = (path: string, content: string): void | false => {
+        const size = new TextEncoder().encode(content).length;
+        if (path === 'manifest.json' && data) {
+            try {
+                const manifest = JSON.parse(content);
+                if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error();
+                setData({ ...data, manifest });
+            } catch {
+                alert('Enter a valid JSON object to update the manifest.');
+                return false;
+            }
+        }
         const updateContent = (nodes: FileNode[]): FileNode[] => {
             return nodes.map(node => {
                 if (node.path === path) {
-                    return { ...node, content, size: content.length };
+                    return { ...node, content, size };
                 }
                 if (node.children) {
                     return { ...node, children: updateContent(node.children) };
@@ -157,7 +199,7 @@ function AnalyzeContent() {
 
         setFiles(prev => updateContent(prev));
         if (activeFile?.path === path) {
-            setActiveFile((prev: any) => prev ? ({ ...prev, content, size: content.length }) : null);
+            setActiveFile((prev: any) => prev ? ({ ...prev, content, size }) : null);
         }
     };
 
@@ -194,6 +236,7 @@ function AnalyzeContent() {
                     throw new Error('The extension link could not be identified. Please paste a public store listing URL.');
                 }
 
+                setStage(1);
                 const extractedFiles = await processExtensionBuffer(result.buffer);
 
                 const finalFiles: any[] = extractedFiles.length > 0 ? extractedFiles : [
@@ -202,6 +245,8 @@ function AnalyzeContent() {
                     { name: 'config.js', path: 'config.js', type: 'file' as const, content: 'export const CONFIG = {\n  apiKey: "AIzaSyD-mock-key-for-demonstration-purposes-only",\n  version: "1.0.0"\n};', size: 120 }
                 ];
 
+                setStage(2);
+                await new Promise(resolve => setTimeout(resolve, 0));
                 const extractedAudit = performSecurityAudit(finalFiles);
                 const license = detectLicense(finalFiles);
                 const fileStructure = analyzeFileStructure(finalFiles);
@@ -220,6 +265,7 @@ function AnalyzeContent() {
                 const smartInsights = generateSmartInsights(extractedAudit);
 
                 setData({
+                    icons: extensionIcons(manifestData, finalFiles),
                     name: resolvedName,
                     version: manifestData.version || '0.0.0',
                     id: result.info.id || 'unknown',
@@ -374,18 +420,7 @@ Generated: ${new Date().toLocaleString()}
         URL.revokeObjectURL(reportUrl);
     };
 
-    if (loading) {
-        return (
-            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-foreground">
-                <div className="relative">
-                    <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full animate-pulse" />
-                    <Loader2 className="w-16 h-16 text-primary animate-spin mb-6 relative z-10" />
-                </div>
-                <h2 className="text-3xl font-black text-foreground mb-2 uppercase tracking-tight">Analyzing Extension</h2>
-                <p className="text-muted-foreground font-mono text-sm uppercase tracking-widest">Deep scanning in progress...</p>
-            </div>
-        );
-    }
+    if (loading) return <AnalysisLoading stage={stage} />;
 
     if (error) {
         return (
@@ -405,244 +440,229 @@ Generated: ${new Date().toLocaleString()}
 
     if (!data) return null;
 
-    const riskColor = data.riskScore > 50 ? 'text-red-600' : data.riskScore > 30 ? 'text-orange-600' : 'text-green-600';
-    const riskBg = data.riskScore > 50 ? 'border-red-200' : data.riskScore > 30 ? 'border-orange-200' : 'border-emerald-200';
-
+    const statusColor = data.riskScore > 50 ? '#be123c' : data.riskScore > 20 ? '#b45309' : '#047857';
+    const scoreColor = data.riskScore > 50 ? '#ff8396' : data.riskScore > 20 ? '#ffca73' : '#56e3b4';
+    const score = 100 - data.riskScore;
+    const panel = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6';
     return (
-        <div className="min-h-screen bg-white text-foreground flex flex-col font-sans pt-28 pb-16">
-            <main className="max-w-7xl mx-auto w-full px-6">
+        <div className="min-h-screen bg-gradient-to-b from-blue-50 via-slate-50 to-slate-50 text-slate-900 flex flex-col pt-26 pb-16">
+            <main className="max-w-7xl mx-auto w-full px-4 sm:px-8">
                 {/* Header Information */}
-                <div className="mb-10 flex flex-wrap items-center justify-between gap-5">
-                    <div className="flex min-w-0 items-center gap-4">
+                <div className="mb-7 flex flex-wrap items-center justify-between gap-5">
+                    <div className="flex min-w-0 max-w-full items-center gap-3">
                         <Link href="/" aria-label="Back to CodeLens" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white transition hover:bg-slate-50">
                             <ChevronLeft className="h-5 w-5 text-slate-500" />
                         </Link>
-                        <div>
-                            <div className="flex items-center gap-3 mb-2">
-                                <span className="rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{data.store}</span>
-                                <span className="text-xs text-slate-500">Version {data.version}</span>
+                        <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-white text-blue-600 shadow-sm sm:size-15">
+                            {data.icons[iconIndex] ? (
+                                <Image
+                                    key={iconIndex}
+                                    src={data.icons[iconIndex]}
+                                    alt=""
+                                    width={44}
+                                    height={44}
+                                    unoptimized
+                                    className="size-9 object-contain sm:size-11"
+                                    onError={() => setIconIndex(iconIndex + 1)}
+                                />
+                            ) : <Puzzle size={30} />}
+                        </div>
+                        <div className="min-w-0">
+                            <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{data.name}</h1>
+                            <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+                                <Globe size={15} /><span className="capitalize">{data.store}</span>
+                                <span aria-hidden="true">·</span> Version {data.version}
                             </div>
-                            <h1 className="truncate text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{data.name}</h1>
                         </div>
                     </div>
-
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex gap-2 max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-1">
                         <button onClick={handleDownload} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                             <Download className="h-4 w-4" /> Download {data.store === 'firefox' ? 'XPI' : 'CRX'}
                         </button>
-                        <button onClick={handleDownloadZip} className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                        <button onClick={handleDownloadZip} className="flex items-center gap-2 rounded-lg bg-blue-600 shadow-md shadow-blue-600/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
                             <Download className="h-4 w-4" /> Download ZIP
                         </button>
                     </div>
                 </div>
 
                 <div className="flex flex-col gap-6">
-                    <nav className="w-full overflow-x-auto border-b border-slate-200">
-                        <div className="flex min-w-max items-center gap-1">
-                            {[
-                                { id: 'dashboard', label: 'Overview', icon: Activity },
-                                { id: 'network', label: 'Network', icon: Network },
-                                { id: 'files', label: 'Files', icon: FileCode },
-                                { id: 'inspector', label: 'Inspector', icon: Search },
-                                { id: 'manifest', label: 'Manifest', icon: FileJson }
-                            ].map(({ id, label, icon: Icon }) => (
-                                <motion.button
-                                    key={id}
-                                    whileTap={{ scale: 0.98 }}
-                                    onClick={() => setCurrentView(id as ViewType)}
-                                    className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors ${currentView === id
-                                        ? 'border-indigo-600 text-indigo-700'
-                                        : 'border-transparent text-slate-500 hover:text-slate-900'
-                                        }`}
-                                >
-                                    <Icon className="h-4 w-4" />
-                                    {label}
-                                </motion.button>
-                            ))}
-                        </div>
+                    <nav aria-label="Analysis sections" className="grid grid-cols-5 gap-0.5 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm shadow-blue-950/5 sm:gap-1.5 sm:p-1.5">
+                        {([
+                            { id: 'dashboard', label: 'Overview', icon: Activity },
+                            { id: 'network', label: 'Network', icon: Network },
+                            { id: 'files', label: 'Files', icon: FileCode },
+                            { id: 'inspector', label: 'Inspector', icon: Search },
+                            { id: 'manifest', label: 'Manifest', icon: FileJson },
+                        ] as const).map(({ id, label, icon: Icon }) => (
+                            <button
+                                key={id}
+                                type="button"
+                                aria-pressed={currentView === id}
+                                onClick={() => {
+                                    if (id === 'inspector' && !activeFile) {
+                                        setActiveFile(files.find(file => file.path === 'manifest.json') ?? files.find(file => file.type === 'file') ?? null);
+                                    }
+                                    setCurrentView(id);
+                                }}
+                                className={`relative isolate flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl py-2.5 text-[clamp(10px,2.9vw,13px)] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:flex-row sm:gap-2 sm:py-3 sm:text-sm lg:text-[15px] ${currentView === id
+                                    ? 'text-white'
+                                    : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700'
+                                }`}
+                            >
+                                {currentView === id && (
+                                    <motion.span
+                                        aria-hidden="true"
+                                        layoutId={reduceMotion ? undefined : 'active-analysis-section'}
+                                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                                        className="absolute inset-0 -z-10 rounded-xl bg-linear-to-b from-blue-500 to-blue-600 shadow-md shadow-blue-600/20 ring-1 ring-inset ring-blue-600/20"
+                                    />
+                                )}
+                                <Icon size={18} aria-hidden="true" />
+                                {label}
+                            </button>
+                        ))}
                     </nav>
 
-                    {/* Main Content Area */}
-                    <div className="flex-1 min-w-0">
+                    <div className="min-w-0">
                         {currentView === 'dashboard' && (
                             <div className="space-y-5">
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                    <div className={`rounded-xl border bg-white p-5 ${riskBg}`}>
-                                        <div className="mb-2 text-xs font-medium text-slate-500">Safety score</div>
-                                        <div className={`text-3xl font-semibold tabular-nums ${riskColor}`}>{100 - data.riskScore}<span className="ml-1 text-sm font-normal text-slate-400">/ 100</span></div>
+                                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+                                    <div className="col-span-2 flex items-center justify-between rounded-2xl bg-linear-to-br from-[#102043] to-[#1d3d78] p-6 text-white shadow-md shadow-blue-950/10 md:col-span-1">
+                                        <div>
+                                            <div className="text-sm text-blue-100">Safety score</div>
+                                            <div className="mt-1 text-4xl font-semibold tracking-tight">{score}<span className="ml-2 text-base font-normal text-blue-200">/ 100</span></div>
                                         </div>
-                                    <div className="rounded-xl border border-slate-200 bg-white p-5">
-                                        <div className="mb-2 text-xs font-medium text-slate-500">Package size</div>
-                                        <div className="text-3xl font-semibold tabular-nums text-slate-900">{data.size}</div>
+                                        <div className="relative grid size-17 place-items-center" style={{ color: scoreColor }}>
+                                            <svg aria-hidden="true" viewBox="0 0 72 72" className="absolute -rotate-90" fill="none" strokeWidth="6">
+                                                <circle cx="36" cy="36" r="32" stroke="white" opacity=".16" />
+                                                <circle cx="36" cy="36" r="32" pathLength="100" stroke="currentColor" strokeDasharray={`${score} 100`} strokeLinecap={score ? 'round' : 'butt'} />
+                                            </svg>
+                                            <Shield size={26} />
                                         </div>
-                                    <div className="rounded-xl border border-slate-200 bg-white p-5">
-                                        <div className="mb-2 text-xs font-medium text-slate-500">Permissions</div>
-                                        <div className="text-3xl font-semibold tabular-nums text-slate-900">{data.permissions.length}</div>
+                                    </div>
+                                    {[
+                                        { label: 'Package size', value: data.size, icon: Package, color: 'bg-blue-50 text-blue-600' },
+                                        { label: 'Permissions', value: data.permissions.length, icon: Lock, color: 'bg-violet-50 text-violet-600' },
+                                    ].map(({ label, value, icon: Icon, color }) => (
+                                        <div key={label} className={`${panel} flex flex-col-reverse justify-between gap-3 lg:flex-row lg:items-center`}>
+                                            <div>
+                                                <div className="text-sm text-slate-500">{label}</div>
+                                                <div className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{value}</div>
+                                            </div>
+                                            <div className={`grid size-10 place-items-center rounded-xl lg:size-13 ${color}`}><Icon size={23} /></div>
                                         </div>
+                                    ))}
                                 </div>
-
-                                <div className="space-y-4">
-                                    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-                                        <div className="relative z-10">
-                                            <h2 className="mb-4 text-base font-semibold text-slate-900">Key findings</h2>
-                                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                                                {data.smartInsights.map((insight, i) => (
-                                                    <div key={i} className={`rounded-lg border p-4 flex gap-3 items-start ${insight.impact === 'critical' ? 'border-red-100 bg-red-50/50' :
-                                                        insight.impact === 'warning' ? 'border-orange-100 bg-orange-50/50' :
-                                                            'border-slate-200 bg-slate-50/50'
-                                                        }`}>
-                                                        <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${insight.impact === 'critical' ? 'bg-red-500' : insight.impact === 'warning' ? 'bg-orange-500' : 'bg-indigo-500'}`} />
+                                <div className="grid items-start gap-5 lg:grid-cols-[1.45fr_1fr]">
+                                    <section className={panel}>
+                                        <h2 className="mb-5 flex items-center gap-3 text-xl font-semibold tracking-tight">
+                                            Key findings
+                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{data.smartInsights.length}</span>
+                                        </h2>
+                                        <div className="space-y-3">
+                                            {data.smartInsights.length === 0 && <p className="text-slate-600">No key findings to report.</p>}
+                                            {data.smartInsights.map((insight, i) => {
+                                                const critical = insight.impact === 'critical';
+                                                const warning = insight.impact === 'warning';
+                                                const Icon = critical ? AlertCircle : warning ? AlertTriangle : Info;
+                                                const tone = critical ? 'border-rose-100 bg-rose-50/60 text-rose-700' : warning ? 'border-amber-100 bg-amber-50 text-amber-800' : 'border-blue-100 bg-blue-50/60 text-blue-700';
+                                                return (
+                                                    <article key={i} className={`flex items-start gap-3 rounded-xl border p-4 ${tone}`}>
+                                                        <Icon className="mt-0.5 shrink-0" size={19} />
                                                         <div>
-                                                            <div className="text-sm font-medium text-slate-900">{insight.title}</div>
-                                                            <p className="mt-1 text-sm leading-5 text-slate-600">{insight.description}</p>
+                                                            <h3 className="font-semibold">{insight.title}</h3>
+                                                            <p className="mt-1 text-sm leading-6 text-slate-600">{insight.description}</p>
                                                         </div>
+                                                    </article>
+                                                );
+                                            })}
+                                        </div>
+                                    </section>
+                                    <section className={panel}>
+                                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                                        <h2 className="text-xl tracking-tight font-semibold text-slate-900">Security summary</h2>
+                                        <div className="flex gap-2">
+                                            <button onClick={() => handleDownloadReport('txt')} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                                                <FileDown className="w-4 h-4" /> TXT
+                                            </button>
+                                            <button onClick={() => handleDownloadReport('json')} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                                                <FileJson className="w-4 h-4" /> JSON
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-5">
+                                        <div>
+                                            <h3 className="mb-2 flex gap-2 items-center font-semibold" style={{ color: statusColor }}><Shield size={19} />
+                                                {data.riskScore > 50 ? 'High risk detected' : data.riskScore > 20 ? 'Review recommended' : 'No major risks detected'}
+                                            </h3>
+                                            <p className="text-sm leading-6 text-slate-600">
+                                                {data.riskScore > 50
+                                                    ? 'The analysis found patterns that may need careful review. Check the security findings and requested permissions before installing.'
+                                                    : data.riskScore > 20
+                                                        ? 'Some permissions or code patterns may need a closer look. Review the findings and confirm you trust the publisher.'
+                                                        : 'The current checks found few high-risk patterns. Review the requested permissions and publisher before installing.'
+                                                }
+                                            </p>
+                                        </div>
+                                        <div>
+                                            {data.audit.trackers && data.audit.trackers.length > 0 ? (
+                                                <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-4">
+                                                    <div className="mb-3 flex items-center gap-2 text-sm font-medium text-orange-800">
+                                                        <Eye className="w-4 h-4" /> Detected Trackers ({data.audit.trackers.length})
                                                     </div>
-                                                ))}
-                                            </div>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {data.audit.trackers.map((t: string) => (
+                                                            <span key={t} className="rounded-md border border-orange-200 bg-white px-2.5 py-1 text-xs font-medium text-orange-800">{t}</span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-3 rounded-lg border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
+                                                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                                                    <span>No tracking modules detected</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
-
-                                    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-                                        <div className="relative z-10">
-                                            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                                                <h2 className="text-base font-semibold text-slate-900">Security summary</h2>
-                                                <div className="flex gap-2">
-                                                    <button onClick={() => handleDownloadReport('txt')} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
-                                                        <FileDown className="w-4 h-4" /> TXT
-                                                    </button>
-                                                    <button onClick={() => handleDownloadReport('json')} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
-                                                        <FileJson className="w-4 h-4" /> JSON
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div className="grid gap-5 md:grid-cols-2">
-                                                <div>
-                                                    <h3 className="mb-2 text-lg font-semibold text-slate-900">
-                                                        {data.riskScore > 50 ? 'High risk detected' : data.riskScore > 20 ? 'Review recommended' : 'No major risks detected'}
-                                                    </h3>
-                                                    <p className="text-sm leading-6 text-slate-600">
-                                                        {data.riskScore > 50
-                                                            ? 'The analysis found patterns that may need careful review. Check the security findings and requested permissions before installing.'
-                                                            : data.riskScore > 20
-                                                                ? 'Some permissions or code patterns may need a closer look. Review the findings and confirm you trust the publisher.'
-                                                                : 'The current checks found few high-risk patterns. Review the requested permissions and publisher before installing.'
-                                                        }
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    {data.audit.trackers && data.audit.trackers.length > 0 ? (
-                                                        <div className="rounded-lg border border-orange-200 bg-orange-50/70 p-4">
-                                                            <div className="mb-3 flex items-center gap-2 text-sm font-medium text-orange-800">
-                                                                <Eye className="w-4 h-4" /> Detected Trackers ({data.audit.trackers.length})
-                                                            </div>
-                                                            <div className="flex flex-wrap gap-2">
-                                                                {data.audit.trackers.map((t: string) => (
-                                                                    <span key={t} className="rounded-md border border-orange-200 bg-white px-2.5 py-1 text-xs font-medium text-orange-800">{t}</span>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50/50 p-4 text-sm text-slate-600">
-                                                            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                                                            <span>No tracking modules detected</span>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    </section>
                                 </div>
                             </div>
                         )}
+                        {currentView === 'network' && <NetworkPanel domains={data.audit.domains ?? []} />}
 
-                        {currentView === 'network' && (
-                            <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-                                <div className="text-center mb-12">
-                                    <h2 className="mb-2 text-2xl font-semibold tracking-tight text-slate-950">Network activity</h2>
-                                    <p className="text-muted-foreground text-lg">External domains and tracking endpoint mapping</p>
-                                </div>
-                                <div className="p-8 bg-card rounded-[2.5rem] border-2 border-border shadow-2xl">
-                                    <div className="space-y-4">
-                                        {data.audit.domains?.length > 0 ? data.audit.domains.map((domain: string, i: number) => (
-                                            <div key={i} className="flex items-center justify-between p-6 bg-muted/20 border-2 border-border/50 rounded-2xl group hover:border-primary transition-all">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center group-hover:bg-primary transition-colors">
-                                                        <Globe className="w-5 h-5 text-indigo-500 group-hover:text-white" />
-                                                    </div>
-                                                    <span className="font-mono text-sm font-bold text-foreground">{domain}</span>
-                                                </div>
-                                                <button className="p-3 text-muted-foreground hover:text-primary transition-colors hover:bg-muted rounded-xl">
-                                                    <ExternalLink className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                        )) : (
-                                            <div className="text-center py-20 text-muted-foreground font-black uppercase tracking-widest opacity-40">No External Connections Mapping</div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {currentView === 'files' && (
-                            <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-                                <div className="text-center mb-12">
-                                    <h2 className="mb-2 text-2xl font-semibold tracking-tight text-slate-950">Package files</h2>
-                                    <p className="text-muted-foreground text-lg">Complete mapping of extension package internals</p>
-                                </div>
-                                    <div className="h-[700px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        {(currentView === 'files' || currentView === 'inspector') && (
+                            <div className={currentView === 'files'
+                                ? 'grid items-start gap-5 lg:grid-cols-[1fr_300px]'
+                                : 'grid gap-4 lg:grid-cols-[320px_1fr]'}>
+                                <div className={`min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs ${currentView === 'files' ? 'h-[max(480px,65vh)]' : 'h-72 lg:h-[max(480px,65vh)]'}`}>
                                     <FileExplorer
                                         files={files}
-                                        onFileSelect={(f) => { setActiveFile(f); setCurrentView('inspector'); }}
+                                        selectedPath={activeFile?.path}
+                                        onFileSelect={file => {
+                                            setHighlightLine(null);
+                                            setActiveFile(file);
+                                            setCurrentView('inspector');
+                                        }}
                                         onFileCreate={handleFileCreate}
                                         onFileDelete={handleFileDelete}
                                         onFileRename={handleFileRename}
                                     />
                                 </div>
-                            </div>
-                        )}
-
-                        {currentView === 'inspector' && (
-                            <div className="flex h-[calc(100vh-16rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                                <div className="w-80 shrink-0 border-r-2 border-border bg-muted/40 overflow-hidden flex flex-col">
-                                    <FileExplorer
-                                        files={files}
-                                        onFileSelect={(f) => { setHighlightLine(null); setActiveFile(f); }}
-                                        onFileCreate={handleFileCreate}
-                                        onFileDelete={handleFileDelete}
-                                        onFileRename={handleFileRename}
-                                    />
-                                </div>
-                                <div className="flex-1 bg-card relative flex flex-col overflow-hidden">
-                                    <div className="p-5 border-b-2 border-border bg-card flex items-center justify-between shadow-sm relative z-10">
-                                        <div className="flex items-center gap-3">
-                                            <Terminal className="w-4 h-4 text-primary" />
-                                            <span className="text-sm font-medium text-slate-700">{activeFile?.name || 'Package root'}</span>
-                                        </div>
-                                        {activeFile && (
-                                            <span className="text-[9px] font-black px-3 py-1 bg-muted rounded-full text-muted-foreground uppercase tracking-widest border border-border/50">
-                                                {activeFile.path}
-                                            </span>
-                                        )}
+                                {currentView === 'files' ? <FileSummary files={files} /> : (
+                                    <div className="h-[max(480px,65vh)] min-w-0 overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+                                        <CodeViewer file={activeFile} highlightLine={highlightLine} onSaveContent={handleSaveContent} />
                                     </div>
-                                    <div className="flex-1 relative overflow-hidden bg-muted/5">
-                                        <CodeViewer
-                                            file={activeFile}
-                                            highlightLine={highlightLine}
-                                            onSaveContent={handleSaveContent}
-                                        />
-                                    </div>
-                                </div>
+                                )}
                             </div>
                         )}
 
                         {currentView === 'manifest' && (
-                            <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-                                <div className="text-center mb-12">
-                                    <h2 className="mb-2 text-2xl font-semibold tracking-tight text-slate-950">Manifest</h2>
-                                    <p className="text-muted-foreground text-lg">Central extension configuration and entry points</p>
-                                </div>
-                                    <div className="h-[700px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                                    <CodeViewer file={{ name: 'manifest.json', content: JSON.stringify(data.manifest, null, 2), path: 'manifest.json', type: 'file' }} />
+                            <div className="grid items-start gap-5 lg:grid-cols-[300px_1fr]">
+                                <ManifestSummary manifest={data.manifest ?? {}} />
+                                <div className="h-[max(480px,65vh)] min-w-0 overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+                                    <CodeViewer file={{ name: 'manifest.json', content: JSON.stringify(data.manifest, null, 2), path: 'manifest.json', type: 'file' }}
+                                        onSaveContent={handleSaveContent}
+                                    />
                                 </div>
                             </div>
                         )}
@@ -675,7 +695,7 @@ Generated: ${new Date().toLocaleString()}
 
 export default function AnalyzePage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="w-12 h-12 text-primary animate-spin" /></div>}>
+        <Suspense fallback={<AnalysisLoading />}>
             <AnalyzeContent />
         </Suspense>
     );

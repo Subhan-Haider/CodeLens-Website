@@ -1,11 +1,13 @@
 'use client';
 
+import MediaPreview from './MediaPreview';
+import { mediaType } from '@/lib/media-types';
 import { useState, useEffect, useRef } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import {
     File, Folder, ChevronRight, ChevronDown, Code, Image as ImageIcon,
-    Binary, Search, Plus, Trash2, Edit3, Save, X, FilePlus, FolderPlus,
+    Music2, Film, Search, Plus, Trash2, Edit3, Save, X, FilePlus, FolderPlus,
     Maximize2, HardDrive, Terminal, Cpu, FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,6 +18,8 @@ export interface FileNode {
     children?: FileNode[];
     content?: string;
     path: string;
+    blob?: Blob;
+    recoveryFailed?: boolean;
     isBinary?: boolean;
     size?: number; // In bytes
 }
@@ -33,6 +37,7 @@ const formatSize = (bytes?: number) => {
 };
 
 interface FileExplorerProps {
+    selectedPath?: string;
     files: FileNode[];
     onFileSelect: (file: FileNode) => void;
     onFileCreate: (parentPath: string, type: 'file' | 'folder') => void;
@@ -41,6 +46,7 @@ interface FileExplorerProps {
 }
 
 export default function FileExplorer({
+    selectedPath,
     files,
     onFileSelect,
     onFileCreate,
@@ -91,21 +97,21 @@ export default function FileExplorer({
     };
 
     const renderNode = (node: FileNode, depth = 0) => {
-        const isExpanded = expandedFolders.has(node.path);
+        const isExpanded = !!searchQuery || expandedFolders.has(node.path);
         const isRenaming = renamingPath === node.path;
 
         if (node.type === 'folder') {
             return (
                 <div key={`${node.path}-${node.type}`} className="select-none">
                     <div
-                        className="group flex items-center justify-between rounded-md px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors"
+                        className="group flex items-center justify-between rounded-lg px-3 py-3 hover:bg-blue-50 cursor-pointer transition-colors"
                         style={{ paddingLeft: `${depth * 1.2 + 1}rem` }}
                     >
                         <div className="flex items-center gap-2.5 flex-1 min-w-0" onClick={() => toggleFolder(node.path)}>
                             <div className="w-4 h-4 flex items-center justify-center">
                                 {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-slate-500" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
                             </div>
-                            <Folder className={`w-4 h-4 ${isExpanded ? 'text-indigo-600' : 'text-slate-400'}`} />
+                            <Folder className={`w-4 h-4 ${isExpanded ? 'text-blue-600 fill-blue-100' : 'text-blue-500 fill-blue-50'}`} />
                             {isRenaming ? (
                                 <input
                                     className="w-full rounded border border-indigo-300 bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-indigo-100"
@@ -118,7 +124,7 @@ export default function FileExplorer({
                                 <span className={`truncate text-sm ${isExpanded ? 'font-medium text-slate-900' : 'text-slate-700'}`}>{node.name}</span>
                             )}
                         </div>
-                        <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all shrink-0">
+                        <div className="flex items-center gap-1.5 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all shrink-0">
                             <button onClick={() => onFileCreate(node.path, 'file')} className="p-1 hover:bg-primary/10 rounded" title="New File"><FilePlus className="w-3 h-3 text-primary" /></button>
                             <button onClick={() => { setRenamingPath(node.path); setNewName(node.name); }} className="p-1 hover:bg-primary/10 rounded" title="Rename"><Edit3 className="w-3 h-3 text-primary" /></button>
                             <button onClick={() => onFileDelete(node.path)} className="p-1 hover:bg-red-500/10 rounded" title="Delete"><Trash2 className="w-3 h-3 text-red-500" /></button>
@@ -136,7 +142,7 @@ export default function FileExplorer({
         return (
             <div
                 key={`${node.path}-${node.type}`}
-                className="group flex items-center justify-between rounded-md px-3 py-2 pr-2 hover:bg-slate-50 cursor-pointer transition-colors"
+                className={`group flex items-center justify-between rounded-lg py-3 pr-2 cursor-pointer transition-colors ${selectedPath === node.path ? 'bg-blue-50 ring-1 ring-inset ring-blue-100' : 'hover:bg-slate-50'}`}
                 style={{ paddingLeft: `${depth * 1.2 + 1.2}rem` }}
             >
                 <div className="flex items-center gap-2.5 flex-1 min-w-0" onClick={() => onFileSelect(node)}>
@@ -152,13 +158,13 @@ export default function FileExplorer({
                             onKeyDown={(e) => e.key === 'Enter' && handleRenameSubmit(node.path)}
                         />
                     ) : (
-                        <div className="flex items-baseline justify-between w-full">
+                        <div className="flex min-w-0 flex-1 items-baseline justify-between">
                             <span className="truncate text-sm text-slate-700 group-hover:text-slate-950">{node.name}</span>
                             <span className="ml-2 shrink-0 text-xs text-slate-400">{formatSize(node.size)}</span>
                         </div>
                     )}
                 </div>
-                <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all shrink-0 ml-2">
+                <div className="flex items-center gap-1.5 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all shrink-0 ml-2">
                     <button onClick={() => { setRenamingPath(node.path); setNewName(node.name); }} className="p-1 hover:bg-primary/10 rounded" title="Rename"><Edit3 className="w-3 h-3 text-primary" /></button>
                     <button onClick={() => onFileDelete(node.path)} className="p-1 hover:bg-red-500/10 rounded" title="Delete"><Trash2 className="w-3 h-3 text-red-500" /></button>
                 </div>
@@ -172,10 +178,10 @@ export default function FileExplorer({
     const fileCount = countFiles(files);
 
     return (
-        <div className="flex h-full flex-col border-r border-slate-200 bg-white">
-            <div className="flex flex-col gap-3 border-b border-slate-200 p-4">
+        <div className="flex h-full flex-col bg-white">
+            <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/70 p-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-slate-900">Files <span className="ml-1 font-normal text-slate-400">{fileCount}</span></h2>
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900">Package files <span className="ml-1 rounded-lg bg-blue-100 px-2 py-1 text-xs text-blue-700">{fileCount}</span></h2>
                     <div className="flex items-center gap-1">
                         <button onClick={() => onFileCreate('', 'file')} title="New file" className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><FilePlus className="h-4 w-4" /></button>
                         <button onClick={() => onFileCreate('', 'folder')} title="New folder" className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><FolderPlus className="h-4 w-4" /></button>
@@ -214,22 +220,20 @@ export default function FileExplorer({
 
 function getLocationIcon(filename: string) {
     const ext = filename?.split('.').pop()?.toLowerCase();
+    const mime = mediaType(filename);
+    if (mime?.startsWith('audio/')) return <Music2 size={16} className="text-blue-600" />;
+    if (mime?.startsWith('video/')) return <Film size={16} className="text-rose-500" />;
+    if (mime?.startsWith('image/')) return <ImageIcon size={16} className="text-purple-500" />;
     switch (ext) {
-        case 'png':
-        case 'jpg':
-        case 'jpeg':
-        case 'svg':
-        case 'gif':
-            return <ImageIcon className="w-3.5 h-3.5 text-purple-500" />;
         case 'json':
-            return <span className="text-[9px] font-black text-amber-500 flex items-center h-4 w-4 justify-center">{'{}'}</span>;
+            return <span className="text-[11px] font-semibold text-amber-500 flex items-center h-4 w-4 justify-center">{'{}'}</span>;
         case 'js':
         case 'ts':
         case 'tsx':
         case 'jsx':
-            return <span className="text-[9px] font-black text-blue-500 flex items-center h-4 w-4 justify-center">JS</span>;
+            return <span className="text-[11px] font-semibold text-blue-500 flex items-center h-4 w-4 justify-center">JS</span>;
         case 'css':
-            return <span className="text-[9px] font-black text-sky-500 flex items-center h-4 w-4 justify-center">#</span>;
+            return <span className="text-[11px] font-semibold text-sky-500 flex items-center h-4 w-4 justify-center">#</span>;
         case 'md':
             return <FileText className="w-3.5 h-3.5 text-indigo-500" />;
         default:
@@ -240,7 +244,7 @@ function getLocationIcon(filename: string) {
 interface CodeViewerProps {
     file: FileNode | null;
     highlightLine?: number | null;
-    onSaveContent?: (path: string, content: string) => void;
+    onSaveContent?: (path: string, content: string) => void | false;
 }
 
 export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerProps) {
@@ -281,7 +285,7 @@ export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerPro
     }
 
     const extension = file.name?.split('.').pop()?.toLowerCase() || 'text';
-    const isImage = ['png', 'jpg', 'jpeg', 'svg', 'gif', 'webp'].includes(extension);
+    const preview = !!file.blob || !!mediaType(file.name) || file.isBinary;
     const languageMap: Record<string, string> = {
         'js': 'javascript',
         'ts': 'typescript',
@@ -293,33 +297,20 @@ export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerPro
 
     const handleSave = () => {
         if (onSaveContent) {
-            onSaveContent(file.path, editContent);
+            if (onSaveContent(file.path, editContent) === false) return;
         }
         setIsEditing(false);
     };
 
     return (
         <div className="flex-1 flex flex-col h-full overflow-hidden bg-card">
-            {/* Ultra-Premium Header */}
-            <div className="px-6 py-4 border-b border-border/50 flex items-center justify-between bg-muted/10 relative z-10 shadow-sm">
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2.5">
-                        <Terminal className="w-4 h-4 text-primary" />
-                        <h2 className="text-sm font-black uppercase tracking-widest text-foreground">{file.name}</h2>
-                    </div>
-                    <div className="h-4 w-[1px] bg-border/40 mx-2" />
-                    <span className="text-[9px] font-black font-mono text-muted-foreground/60 tracking-wider">
-                        {file.path}
-                    </span>
-                    {highlightLine && !isEditing && (
-                        <span className="text-[9px] font-black bg-primary/20 text-primary border border-primary/30 px-3 py-1 rounded-full uppercase tracking-widest animate-pulse ml-2">
-                            Focused: {highlightLine}
-                        </span>
-                    )}
-                </div>
-
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 bg-[#14223a] px-4 py-3 text-slate-100">
+                <h2 className="flex min-w-0 flex-1 items-center gap-3 text-sm font-medium">
+                    <Terminal className="size-5 shrink-0 text-blue-300" />
+                    <span className="truncate" title={file.path}>{file.path}</span>
+                </h2>
                 <div className="flex items-center gap-2">
-                    {!isImage && !file.isBinary && (
+                    {onSaveContent && !preview && (
                         <AnimatePresence mode="wait">
                             {isEditing ? (
                                 <motion.div
@@ -331,15 +322,15 @@ export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerPro
                                 >
                                     <button
                                         onClick={() => { setIsEditing(false); setEditContent(file.content || ''); }}
-                                        className="flex items-center gap-2 px-5 py-2 bg-muted hover:bg-muted/80 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] transition-all border border-border/50"
+                                        className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-500/20 px-3 py-2 text-sm font-medium text-blue-100 hover:bg-blue-600"
                                     >
                                         <X className="w-3.5 h-3.5" /> Cancel
                                     </button>
                                     <button
                                         onClick={handleSave}
-                                        className="flex items-center gap-2 px-5 py-2 bg-primary text-white rounded-xl text-[9px] font-black uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:shadow-primary/50 transition-all active:scale-95"
+                                        className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-500/20 px-3 py-2 text-sm font-medium text-blue-100 hover:bg-blue-600"
                                     >
-                                        <Save className="w-3.5 h-3.5" /> Commit Changes
+                                        <Save className="w-3.5 h-3.5" /> Save locally
                                     </button>
                                 </motion.div>
                             ) : (
@@ -349,9 +340,9 @@ export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerPro
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.95 }}
                                     onClick={() => setIsEditing(true)}
-                                    className="flex items-center gap-2 px-6 py-2 bg-primary/5 border border-primary/20 hover:bg-primary hover:text-white rounded-xl text-[9px] font-black uppercase tracking-[0.2em] text-primary transition-all active:scale-95 group"
+                                    className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-500/20 px-3 py-2 text-sm font-medium text-blue-100 hover:bg-blue-600"
                                 >
-                                    <Edit3 className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" /> Edit Payload
+                                    <Edit3 className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" /> Edit
                                 </motion.button>
                             )}
                         </AnimatePresence>
@@ -360,35 +351,14 @@ export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerPro
             </div>
 
             <div ref={containerRef} className="flex-1 overflow-auto bg-card relative scroller-premium">
-                {isImage && file.content?.startsWith('data:image') ? (
-                    <div className="flex flex-col items-center justify-center h-full p-16 bg-muted/5">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="border-4 border-muted rounded-[2rem] p-6 bg-card shadow-[0_40px_100px_-20px_rgba(0,0,0,0.5)] relative overflow-hidden group"
-                        >
-                            <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                            <img src={file.content} alt={file.name || 'Image'} className="max-w-[80vw] max-h-[50vh] object-contain rounded-xl shadow-sm" />
-                            <div className="mt-8 flex justify-between items-center opacity-60">
-                                <span className="text-[10px] font-black uppercase tracking-widest">{file.name}</span>
-                                <span className="text-[10px] font-mono">{formatSize(file.size)}</span>
-                            </div>
-                        </motion.div>
-                    </div>
-                ) : file.isBinary || (file.content === '[Binary Data]') ? (
-                    <div className="flex flex-col items-center justify-center h-full text-slate-400 p-20">
-                        <div className="w-24 h-24 bg-muted border-2 border-border/50 rounded-3xl flex items-center justify-center mb-8">
-                            <Binary className="w-10 h-10 opacity-20" />
-                        </div>
-                        <h4 className="text-xl font-black uppercase text-foreground mb-2">Binary Object</h4>
-                        <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Non-textual data stream</p>
-                    </div>
+                {preview ? (
+                    <MediaPreview key={file.path} file={file} size={formatSize(file.size)} />
                 ) : isEditing ? (
                     <div className="w-full h-full relative">
                         <textarea
                             value={editContent}
                             onChange={(e) => setEditContent(e.target.value)}
-                            className="w-full h-full p-10 bg-muted/5 text-foreground font-mono text-[13px] outline-none resize-none leading-loose selection:bg-primary/30"
+                            className="w-full h-full p-5 bg-[#0c172b] text-slate-100 font-mono text-[13px] outline-none resize-none leading-loose selection:bg-primary/30"
                             style={{ fontFamily: '"SF Mono", "Fira Code", monospace' }}
                             placeholder="Enter code payload..."
                         />
@@ -404,15 +374,15 @@ export function CodeViewer({ file, highlightLine, onSaveContent }: CodeViewerPro
                         style={vscDarkPlus}
                         customStyle={{
                             margin: 0,
-                            padding: '2rem',
-                            background: 'transparent',
+                            padding: '1.25rem 0.75rem',
+                            background: '#0c172b',
                             height: '100%',
                             fontSize: '13px',
                             lineHeight: '1.7',
                             fontFamily: '"SF Mono", "Fira Code", monospace'
                         }}
                         showLineNumbers={true}
-                        lineNumberStyle={{ minWidth: '4em', paddingRight: '1.5em', color: 'var(--muted-foreground)', textAlign: 'right', opacity: 0.3 }}
+                        lineNumberStyle={{ minWidth: '3em', paddingRight: '1em', color: '#8093b2', textAlign: 'right' }}
                         wrapLines={true}
                         lineProps={(line) => {
                             const style: any = { display: 'block' };

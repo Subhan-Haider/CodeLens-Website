@@ -36,7 +36,8 @@ export const metadata: Metadata = {
     description: "Real-time security auditing and behavior mapping for browser extensions.",
   },
   icons: {
-    icon: '/icon.png',
+    icon: { url: '/codelens.svg', type: 'image/svg+xml', sizes: 'any' },
+    apple: '/icon.png',
   },
 };
 

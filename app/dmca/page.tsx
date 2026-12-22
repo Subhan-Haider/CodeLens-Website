@@ -1,53 +1,53 @@
 'use client';
 
 import LegalLayout from '@/components/LegalLayout';
-import { Send } from 'lucide-react';
+import { Download } from 'lucide-react';
+import type { FormEvent } from 'react';
+
+function downloadDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const text = ['DMCA takedown request — draft', ...Array.from(fields, ([label, value]) => label + ': ' + value)].join('\n\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'CodeLens-DMCA-draft.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const field = 'mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-base font-normal outline-blue-600';
 
 export default function DMCAPage() {
     return (
-        <LegalLayout title="DMCA Takedown" lastUpdated="January 23, 2026">
-            <div className="space-y-12">
-                <section>
-                    <h2 className="text-2xl font-black uppercase tracking-tight mb-6">Copyright Notice</h2>
-                    <p className="text-slate-600 leading-relaxed font-medium mb-8">
-                        CodeLens is committed to respecting the intellectual property rights of others. We operate as a search engine and analytical tool for public web content. If you believe your copyrighted work has been indexed or analyzed in a way that constitutes infringement, please submit a formal notice below.
-                    </p>
+        <LegalLayout page="dmca" lastUpdated="January 23, 2026">
+            <section>
+                <h2>Copyright Notice</h2>
+                <p>
+                    CodeLens is committed to respecting the intellectual property rights of others. We operate as a search engine and analytical tool for public web content. If you believe your copyrighted work has been indexed or analyzed in a way that constitutes infringement, you can prepare a draft below.
+                </p>
 
-                    <div className="bg-slate-50 border-2 border-slate-200 rounded-4xl p-10">
-                        <h3 className="text-sm font-black uppercase tracking-widest text-slate-500 mb-8">Formal Takedown Request</h3>
-                        <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-4">Full Name</label>
-                                    <input type="text" className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl focus:border-indigo-600 outline-none font-bold" placeholder="John Doe" />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-4">Email Address</label>
-                                    <input type="email" className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl focus:border-indigo-600 outline-none font-bold" placeholder="john@example.com" />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-4">Infringing URL (CodeLens Analysis Link)</label>
-                                <input type="text" className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl focus:border-indigo-600 outline-none font-bold" placeholder="https://codelens.site/analyze?id=..." />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-4">Statement of Infringement</label>
-                                <textarea className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl focus:border-indigo-600 outline-none font-bold min-h-[150px]" placeholder="Decribe the copyrighted work and the infringement..."></textarea>
-                            </div>
-                            <button className="w-full py-5 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs tracking-[0.2em] hover:bg-indigo-600 transition-all flex items-center justify-center gap-3">
-                                Submit Formal Notice <Send className="w-4 h-4" />
-                            </button>
-                        </form>
+                <form method="post" onSubmit={downloadDraft} className="mt-6 space-y-5 rounded-2xl border border-blue-100 bg-slate-50 p-4 sm:p-6 [&_label]:block [&_label]:text-sm [&_label]:font-medium">
+                    <h3 className="text-lg font-semibold">Takedown request draft</h3>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <label>Full name<input className={field} required name="Full name" autoComplete="name" placeholder="Your full name" /></label>
+                        <label>Email address<input className={field} required name="Email address" type="email" autoComplete="email" placeholder="you@example.com" /></label>
                     </div>
-                </section>
+                    <label>CodeLens analysis URL<input className={field} required name="CodeLens analysis URL" type="url" placeholder="https://codelens.site/analyze?url=…" /></label>
+                    <label>Statement of infringement<textarea className={field} required name="Statement of infringement" rows={5} placeholder="Describe the copyrighted work and the alleged infringement." /></label>
+                    <p className="text-sm">Downloading saves a text file on your device. It does not submit a notice. <a href="https://support.subhanh.com/">Contact support</a> for submission instructions.</p>
+                    <button className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-medium text-white shadow-sm hover:bg-blue-700 sm:w-auto">
+                        <Download size={18} /> Download draft
+                    </button>
+                </form>
+            </section>
 
-                <section>
-                    <h2 className="text-2xl font-black uppercase tracking-tight mb-6">Counter Notification</h2>
-                    <p className="text-slate-600 leading-relaxed font-medium">
-                        If you believe that your extension analysis was removed by mistake or misidentification, contact us through the <a href="https://support.subhanh.com/" className="text-indigo-600 underline underline-offset-2">support page</a>.
-                    </p>
-                </section>
-            </div>
+            <section>
+                <h2>Counter Notification</h2>
+                <p>
+                    If you believe that your extension analysis was removed by mistake or misidentification, contact us through the <a href="https://support.subhanh.com/">support page</a>.
+                </p>
+            </section>
         </LegalLayout>
     );
 }

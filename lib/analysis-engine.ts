@@ -1,6 +1,9 @@
+import { mediaType } from './media-types';
 import JSZip from 'jszip';
 
 export interface ExtractedFile {
+    size?: number;
+    blob?: Blob;
     name: string;
     path: string;
     type: 'file' | 'folder';
@@ -8,7 +11,7 @@ export interface ExtractedFile {
     children?: ExtractedFile[];
 }
 
-export async function processExtensionBuffer(base64: string): Promise<ExtractedFile[]> {
+async function openPackage(base64: string) {
     if (!base64) throw new Error('Empty package data received.');
 
     // Sanitize base64 string
@@ -54,7 +57,19 @@ export async function processExtensionBuffer(base64: string): Promise<ExtractedF
     }
 
     const zip = new JSZip();
-    const loadedZip = await zip.loadAsync(zipData);
+    return zip.loadAsync(zipData);
+}
+
+export async function recoverMedia(base64: string, path: string) {
+    const zip = await openPackage(base64);
+    const entry = zip.file(path);
+    if (!entry) throw new Error('File missing from package');
+    const buffer = await entry.async('arraybuffer');
+    return new Blob([buffer], { type: mediaType(path) });
+}
+
+export async function processExtensionBuffer(base64: string): Promise<ExtractedFile[]> {
+    const loadedZip = await openPackage(base64);
 
     const files: ExtractedFile[] = [];
     const fileMap: Record<string, ExtractedFile> = {};
@@ -84,24 +99,29 @@ export async function processExtensionBuffer(base64: string): Promise<ExtractedF
                 };
                 if (isFolder) node.children = [];
                 else {
-                    // Read content for files
+
                     const ext = part.split('.').pop()?.toLowerCase();
                     const textExtensions = ['json', 'js', 'html', 'css', 'md', 'txt', 'ts', 'jsx', 'tsx', 'xml', 'yml', 'yaml', 'mjs', 'cjs', 'less', 'scss', 'map', 'svg'];
-                    const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico'];
-
-                    if (ext && textExtensions.includes(ext)) {
-                        node.content = await file.async('string');
-                    } else if (ext && imageExtensions.includes(ext)) {
-                        node.content = 'data:image/' + (ext === 'svg' ? 'svg+xml' : ext) + ';base64,' + await file.async('base64');
+                    const mime = mediaType(part);
+                    if (mime?.startsWith('image/') && ext !== 'svg') {
+                        const encoded = await file.async('base64');
+                        node.size = Math.floor(encoded.replace(/=+$/, '').length * 3 / 4);
+                        node.content = 'data:' + mime + ';base64,' + encoded;
                     } else {
-                        // Better fallback: Try to read as string first, then check if it looks like binary
-                        const raw = await file.async('string');
-                        const isLikelyBinary = /[\x00-\x08\x0E-\x1F\x80-\xFF]/.test(raw.slice(0, 1024));
-
-                        if (!isLikelyBinary || raw.length === 0) {
-                            node.content = raw;
+                        const buffer = await file.async('arraybuffer');
+                        node.size = buffer.byteLength;
+                        if (ext && textExtensions.includes(ext)) {
+                            node.content = new TextDecoder().decode(buffer);
+                        } else if (mime || /\.(bin|wasm|woff2?|ttf|otf|zip|pdf|avi|rar|gz|dat)$/i.test(part)) {
+                            node.blob = new Blob([buffer], { type: mime ?? 'application/octet-stream' });
                         } else {
-                            node.content = '[Binary Data]';
+                            try {
+                                const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+                                if (/[\x00-\x08\x0E-\x1F]/.test(text)) throw new Error('Binary content');
+                                node.content = text;
+                            } catch {
+                                node.blob = new Blob([buffer], { type: 'application/octet-stream' });
+                            }
                         }
                     }
                 }

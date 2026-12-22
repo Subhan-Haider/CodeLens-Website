@@ -1,29 +1,58 @@
-import SearchBar from './SearchBar';
+import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
+import SearchBar from './SearchBar';
+import styles from './Hero.module.css';
+
+const browsers = [
+    ['Chrome', 'https://chromewebstore.google.com/detail/ehaocblggffmileeoeoiafpfjegonhjj'],
+    ['Edge', 'https://microsoftedge.microsoft.com/addons/detail/codelens-extension-sourc/dmgopgfalpffbbkfnjmmaophkkedaclg'],
+];
+
+function Waves() {
+    return (
+        <svg aria-hidden="true" className={styles.waves} viewBox="0 0 1440 560" preserveAspectRatio="none" fill="none">
+            <defs>
+                <linearGradient id="wave">
+                    <stop stopColor="#348aff" />
+                    <stop offset=".34" stopColor="#668aff" stopOpacity=".14" />
+                    <stop offset=".5" stopColor="#609aff" stopOpacity=".06" />
+                    <stop offset=".7" stopColor="#627aff" stopOpacity=".21" />
+                    <stop offset="1" stopColor="#226bff" />
+                </linearGradient>
+            </defs>
+            <g stroke="url(#wave)" strokeWidth=".85" opacity=".54">
+                {Array.from({ length: 48 }, (_, i) => (
+                    <path key={i} d={`M-20 ${170+i*5} C200 ${190+i*6} 184 ${560-i*6} 550 ${476-i*.6} S1000 ${540-i*5} 1180 ${380+i*1.5} S1370 ${158+i*5} 1470 ${150+i*4}`} />
+                ))}
+            </g>
+        </svg>
+    );
+}
 
 export default function Hero() {
     return (
-        <section className="bg-white px-6 pb-20 pt-36 sm:pb-24 sm:pt-44">
-            <div className="mx-auto max-w-3xl text-center">
-                <h1 className="text-4xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-6xl">
-                    Understand what an extension can do.
-                </h1>
-                <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-                    Paste a store link to inspect its permissions, security signals and source files.
-                </p>
-                <div className="mx-auto mt-8 max-w-2xl">
+        <>
+            <section className={styles.hero}>
+                <Waves />
+                <div className="relative mx-auto max-w-5xl">
+                    <h1>Inspect any <span>extension.</span></h1>
+                    <p>Explore permissions, uncover security risks, and read the source code<br className="hidden sm:block" /> of Chrome, Edge, and Firefox extensions.</p>
                     <SearchBar />
                 </div>
-                <p className="mt-4 text-sm text-slate-500">Chrome, Edge and Firefox · Analysis runs on your device</p>
-                <div className="mt-7 flex flex-wrap justify-center gap-3">
-                    <a href="https://chromewebstore.google.com/detail/ehaocblggffmileeoeoiafpfjegonhjj" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-slate-50">
-                        Get the Chrome extension <ArrowUpRight className="h-4 w-4 text-slate-400" />
-                    </a>
-                    <a href="https://microsoftedge.microsoft.com/addons/detail/codelens-extension-sourc/dmgopgfalpffbbkfnjmmaophkkedaclg" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-slate-50">
-                        Get the Edge extension <ArrowUpRight className="h-4 w-4 text-slate-400" />
-                    </a>
+            </section>
+            <section className={styles.install}>
+                <h2>Get the CodeLens extension</h2>
+                <p>Inspect extensions directly from their store pages.</p>
+                <div className="mt-7 grid gap-4 sm:grid-cols-2">
+                    {browsers.map(([name, url]) => (
+                        <a key={name} href={url} target="_blank" rel="noopener noreferrer">
+                            <Image src={`/${name.toLowerCase()}.svg`} width={40} height={40} alt="" />
+                            <span><small>Available for</small>{name === 'Chrome' ? 'Google Chrome' : 'Microsoft Edge'}</span>
+                            <ArrowUpRight size={19} />
+                        </a>
+                    ))}
                 </div>
-            </div>
-        </section>
+            </section>
+        </>
     );
 }
