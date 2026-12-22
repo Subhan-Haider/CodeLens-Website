@@ -13,6 +13,7 @@
     <link rel="stylesheet" type="text/css" href="explorer.css">
     <link rel="icon" type="image/png" href="icons/icon-16.png">
     <link rel="stylesheet" type="text/css" href="lib/prettify/prettify.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 
 <body>
@@ -82,18 +83,17 @@
 
     <div id="advanced-open">
         <div class="site-specific-form">
-            <h2 style="margin-top: 0;">Explorer Command Center</h2>
-            <p style="color: var(--text-muted); margin-bottom: 32px;">Enter an extension URL or drag and drop a file to
-                begin analysis.</p>
+            <h2 style="margin-top: 0;">Open an extension</h2>
+            <p style="color: var(--text-muted); margin-bottom: 32px;">Paste a store link or choose a local CRX, XPI, or ZIP file.</p>
 
             <form id="advanced-open-form">
                 <input type="url" placeholder="Paste Edge Add-ons / Web Store URL" id="url-input" name="crx">
                 <div style="display: flex; gap: 12px; align-items: center;">
-                    <input type="submit" value="Initiate Scan" style="flex: 1;">
+                    <input type="submit" value="Inspect source" style="flex: 1;">
                     <span style="color: var(--text-dim);">or</span>
                     <div id="drop-zone"
                         style="flex: 1; border: 2px dashed var(--border); border-radius: 10px; padding: 0 16px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-muted); position: relative; transition: var(--transition); cursor: pointer; overflow: hidden;">
-                        Drop .crx / .zip here
+                        Choose or drop a file
                         <input type="file" id="file-input"
                             style="position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;">
                     </div>
@@ -420,7 +420,7 @@
                     <div class="hero-content">
                         <img src="icons/icon-128.png" id="hero-logo" style="width: 100px; margin-bottom: 24px;">
                         <h2>Welcome to <span id="welcome-app-name">CodeLens</span></h2>
-                        <p>A professional extension dissection and analysis suite. Ready to explore.</p>
+                        <p>Open a store link or a local package to explore its files.</p>
 
                         <div id="loading-container" class="hidden"
                             style="margin-top: 40px; width: 100%; max-width: 400px; padding: 32px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-lg);">

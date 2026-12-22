@@ -1,0 +1,119 @@
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font: 15px/1.55 "Segoe UI", system-ui, sans-serif;
+    color: #10203c;
+    background: linear-gradient(#edf5ff, #f8faff 480px);
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 34px; line-height: 1.2; letter-spacing: -.045em; }
+h2 { font-size: 21px; letter-spacing: -.025em; }
+p, small { color: #526580; }
+small { display: block; font-size: 14px; margin-top: 4px; }
+a { color: #165acf; text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid #8bb9ff; outline-offset: 2px; }
+header, footer, .row, .brand, .actions, button, .idle, .primary, .settings-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+header, .row { justify-content: space-between; }
+header { padding: 20px 0; }
+.brand { font-size: 21px; font-weight: 700; letter-spacing: -.045em; }
+footer { gap: 18px; color: #63748e; font-size: 13px; padding: 16px 0; }
+footer span { margin-left: auto; }
+.highlight {
+    padding: 28px;
+    border-radius: 20px;
+    border: 1px solid #d7e6ff;
+    background: radial-gradient(#b9d6ff88 .8px, transparent 1px) right top / 18px 18px,
+                linear-gradient(120deg, #f8fbff, #e4efff);
+}
+
+button, .primary, .settings-link {
+    justify-content: center;
+    font: 600 14px "Segoe UI", system-ui, sans-serif;
+    border-radius: 12px;
+    border: 1px solid #dae3ef;
+    color: #233657;
+    background: white;
+    min-height: 44px;
+    padding: 0 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .16s, box-shadow .16s;
+}
+button:hover, .settings-link:hover { background: #f2f7ff; border-color: #aac9fc; }
+.primary {
+    background: linear-gradient(#337cfc, #1757e4);
+    border-color: #1960eb;
+    color: white;
+    box-shadow: 0 4px 12px #2463eb30;
+}
+.primary:hover { background: #174fda; text-decoration: none; box-shadow: 0 6px 16px #2463eb45; }
+.popup { width: 348px; background: white; font-size: 14px; }
+.popup header { padding: 16px 17px; }
+.popup .brand { font-size: 19px; gap: 9px; }
+.settings-link { min-height: 32px; width: 32px; padding: 0; border: none; border-radius: 9px; color: #53657e; background: #f4f7fb; }
+.popup main { padding: 0 16px 16px; }
+.popup .primary { width: 100%; min-height: 48px; box-shadow: 0 3px 7px #1555dc24; }
+.popup .primary svg:last-child { margin-left: auto; }
+.actions { margin-top: 10px; gap: 9px; }
+.actions button { padding: 0 6px; flex: 1; font-size: 13px; gap: 7px; min-height: 41px; border-radius: 10px; }
+.actions svg { width: 17px; height: 17px; stroke-width: 1.75; }
+.busy, .downloading .idle { display: none; }
+.downloading .busy { display: inline; }
+.popup h2 { font-size: 14px; margin: 18px 0 8px; }
+#history-list { max-height: 142px; overflow: auto; }
+.history-item { display: block; padding: 8px 10px; color: #334766; border-radius: 8px; }
+.history-item::before { content: '↗'; color: #2563eb; margin-right: 10px; }
+.history-item:hover { background: #eff6ff; text-decoration: none; }
+.popup footer { border-top: 1px solid #e6edf6; padding: 12px 17px; font-size: 12px; background: #f8faff; }
+.popup footer a { color: #475b79; font-weight: 500; }
+.popup footer a:hover { color: #165acf; }
+.settings { min-height: 100vh; background: #f6f8fc; }
+.settings header { background: white; border-bottom: 1px solid #e2e8f0; padding: 16px 0; }
+.settings .bar, .settings main { width: min(720px, 92%); margin: auto; }
+.bar, .page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.settings a:not(.primary) { color: #526580; font-weight: 500; }
+.settings a:not(.primary):hover { color: #165acf; }
+.settings .brand { font-size: 20px; }
+.page-title { margin: clamp(24px, 5vh, 56px) 0 22px; }
+.page-title h1 { font-size: 32px; }
+.page-title span { font-size: 13px; color: #596d88; }
+.preferences { padding: 0 28px; background: white; border: 1px solid #dfe6f0; border-radius: 18px; box-shadow: 0 6px 24px #10265306; }
+.preference { display: flex; align-items: center; gap: 16px; padding: 26px 0; }
+.preference + .preference { border-top: 1px solid #e7edf5; }
+.preference > div, .preference > span { flex: 1; min-width: 0; }
+.preference strong, .preference label, .preference h2 { font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; }
+label.preference { cursor: pointer; }
+.setting-icon { align-self: flex-start; width: 40px; height: 40px; flex: none; padding: 10px; background: #edf4ff; color: #2066ed; border-radius: 12px; }
+.preference .primary { min-height: 40px; border-radius: 10px; font-size: 13px; }
+.preference .primary span { font-size: 17px; }
+.settings footer { padding: 20px 4px; }
+.settings textarea { display: block; margin-top: 15px; min-height: 105px; }
+.settings textarea:focus { outline: 3px solid #e0edff; border-color: #548bfa; outline-offset: 0; }
+#contextmenuPatternsOutput:not(:empty) { margin-top: 8px; }
+.policy main { max-width: 780px; }
+input[type=checkbox] { appearance: none; margin: 0; flex: none; width: 44px; height: 25px; padding: 3px; background: #94a3b8; border-radius: 16px; cursor: pointer; }
+input[type=checkbox]::after { content: ''; display: block; background: white; width: 19px; height: 19px; border-radius: 50%; transition: transform .15s; }
+input:checked { background: #2066ed; }
+input:checked::after { transform: translateX(19px); }
+textarea { width: 100%; resize: vertical; min-height: 118px; background: #f8faff; border: 1px solid #d2dfef; border-radius: 12px; padding: 14px; color: #1c3054; font: 14px/1.6 Consolas, monospace; }
+textarea:disabled { opacity: .55; }
+#contextmenuPatternsOutput { color: #047857; overflow-wrap: anywhere; font-size: 13px; }
+.policy main { background: white; padding: 12px clamp(22px,5vw,56px) 50px; margin: 30px auto; border-radius: 22px; line-height: 1.8; }
+.policy h1 { margin: 24px 0 8px; }
+.policy h2 { padding-top: 20px; margin: 24px 0 8px; border-top: 1px solid #e1eaf6; }
+.policy h3 { font-size: 16px; margin-top: 16px; }
+.policy .highlight { margin: 20px 0; padding: 22px; }
+.policy .no-data { color: #1749a6; font-weight: 600; }
+@media (max-width: 540px) {
+    .preferences { padding: 0 16px; }
+    .preference { padding: 20px 0; gap: 12px; }
+    .setting-icon { display: none; }
+    section.preference { flex-direction: column; align-items: stretch; }
+    .page-title h1 { font-size: 27px; }
+    .policy main { margin: 0; }
+}

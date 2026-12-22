@@ -57,6 +57,7 @@ function initialize() {
 }
 
 function ready() {
+    document.getElementById('download').onclick = doDownload;
 
     document.getElementById('view-source').onclick = doViewSource;
     document.getElementById('open-github').onclick = doOpenGitHub;
@@ -89,27 +90,40 @@ function doViewSource() {
         });
     });
 }
-function onXHRprogress(progressContainer, xhrProgressEvent) {
-    var progressBar = progressContainer.querySelector('progress');
-    if (!progressBar) {
-        progressBar = document.createElement('progress');
-        progressContainer.appendChild(progressBar);
+function doDownload() {
+    const button = document.getElementById('download');
+    if (button.disabled) return;
+    button.disabled = true;
+    button.classList.add('downloading');
+
+    function reset() {
+        button.disabled = false;
+        button.classList.remove('downloading');
     }
-    if (xhrProgressEvent.lengthComputable) {
-        progressBar.max = xhrProgressEvent.total;
-        progressBar.value = xhrProgressEvent.loaded;
-    } else {
-        progressBar.removeAttribute('value');
+
+    function fail(message) {
+        reset();
+        alert('Could not download ZIP.\n\n' + message);
+    }
+
+    try {
+        openCRXasZip(crx_url, function (blob) {
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = filename;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            reset();
+        }, fail, function (event) {
+            button.querySelector('.busy').textContent = event.lengthComputable && event.total
+                ? 'Downloading ' + Math.round(100 * event.loaded / event.total) + '%'
+                : 'Downloading…';
+        });
+    } catch (error) {
+        fail(error.message);
     }
 }
-
-function tryTriggerDownload(blob, filename) {
-    chrome.downloads.download({
-        url: URL.createObjectURL(blob),
-        filename: filename
-    });
-}
-
 
 function doOpenGitHub() {
     chrome.tabs.query({
