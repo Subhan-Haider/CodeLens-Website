@@ -117,3 +117,28 @@ textarea:disabled { opacity: .55; }
     .page-title h1 { font-size: 27px; }
     .policy main { margin: 0; }
 }
+
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+    body, .settings { background: #0b162a; color: #edf4ff; }
+    .popup, .settings header, .preferences, .policy main {
+        background: #111f36;
+        border-color: #293b56;
+    }
+    p, small, footer, .page-title span, .popup footer a, .settings a:not(.primary) { color: #afc1db; }
+    a, .policy .no-data, .popup footer a:hover, .settings a:not(.primary):hover { color: #8dbbff; }
+    .actions button, .settings-link, textarea, .highlight {
+        color: #e2edff;
+        background: #192b46;
+        border-color: #354a68;
+    }
+    .actions button:hover, .settings-link:hover, .history-item:hover { background: #223c60; }
+    .popup footer, .preference + .preference, .policy h2 { border-color: #293b56; }
+    .popup footer, textarea { background: #0e1a2f; }
+    .history-item { color: #dae7fa; }
+    .setting-icon { background: #1b355b; color: #91bfff; }
+    .settings textarea:focus { border-color: #649fff; outline-color: #1b365e; }
+    textarea::placeholder { color: #90a6c4; }
+    #contextmenuPatternsOutput { color: #6ee7b7; }
+    input[type=checkbox]:not(:checked) { background: #526780; }
+}

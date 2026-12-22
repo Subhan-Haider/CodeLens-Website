@@ -38,35 +38,6 @@
 // Integrate zip.js
 zip.workerScriptsPath = 'lib/zip.js/';
 
-// --- Theme Management ---
-(function () {
-    const theme = localStorage.getItem('codelens-theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', theme);
-    window.addEventListener('DOMContentLoaded', () => {
-        const toggleBtn = document.getElementById('theme-toggle');
-        if (toggleBtn) {
-            const sunIcon = toggleBtn.querySelector('.sun-icon');
-            const moonIcon = toggleBtn.querySelector('.moon-icon');
-
-            const updateIcons = (t) => {
-                sunIcon.style.display = t === 'light' ? 'none' : 'block';
-                moonIcon.style.display = t === 'light' ? 'block' : 'none';
-            };
-
-            updateIcons(theme);
-
-            toggleBtn.addEventListener('click', () => {
-                const current = document.documentElement.getAttribute('data-theme');
-                const next = current === 'dark' ? 'light' : 'dark';
-                document.documentElement.setAttribute('data-theme', next);
-                localStorage.setItem('codelens-theme', next);
-                updateIcons(next);
-            });
-        }
-    });
-})();
-// --- End Theme ---
-
 // --- Branding Management ---
 (function () {
     function applyBranding() {
@@ -187,7 +158,7 @@ zip.workerScriptsPath = 'lib/zip.js/';
         if (ghModeNew && ghModeExisting) {
             ghModeNew.onclick = () => {
                 currentRepoMode = 'new';
-                ghModeNew.style.background = '#e91e63';
+                ghModeNew.style.background = 'var(--primary)';
                 ghModeNew.style.color = '#fff';
                 ghModeExisting.style.background = 'transparent';
                 ghModeExisting.style.color = 'var(--text-main)';
@@ -197,7 +168,7 @@ zip.workerScriptsPath = 'lib/zip.js/';
             };
             ghModeExisting.onclick = () => {
                 currentRepoMode = 'existing';
-                ghModeExisting.style.background = '#e91e63';
+                ghModeExisting.style.background = 'var(--primary)';
                 ghModeExisting.style.color = '#fff';
                 ghModeNew.style.background = 'transparent';
                 ghModeNew.style.color = 'var(--text-main)';
@@ -211,10 +182,26 @@ zip.workerScriptsPath = 'lib/zip.js/';
             };
         }
 
+        const copyCode = document.getElementById('gh-copy-code');
+        const verificationStatus = ghDeviceFlow.querySelector('.gh-wait');
+        let feedbackTimer;
+        copyCode.onclick = async () => {
+            clearTimeout(feedbackTimer);
+            try {
+                await navigator.clipboard.writeText(ghDeviceCode.textContent);
+                verificationStatus.textContent = 'Code copied';
+            } catch {
+                verificationStatus.textContent = 'Select the code to copy it manually.';
+            }
+            feedbackTimer = setTimeout(() => {
+                verificationStatus.textContent = 'Waiting for verification…';
+            }, 2200);
+        };
+
         if (ghLoginOAuth) {
             ghLoginOAuth.onclick = async () => {
                 ghLoginOAuth.disabled = true;
-                ghLoginOAuth.textContent = '🔄 Contacting GitHub...';
+                ghLoginOAuth.textContent = 'Contacting GitHub…';
 
                 try {
                     const res = await fetch('https://github.com/login/device/code', {
@@ -249,7 +236,7 @@ zip.workerScriptsPath = 'lib/zip.js/';
                 } catch (e) {
                     alert(`Error: ${e.message}`);
                     ghLoginOAuth.disabled = false;
-                    ghLoginOAuth.textContent = 'Easy Login with GitHub';
+                    ghLoginOAuth.textContent = 'Connect with GitHub';
                 }
             };
         }
@@ -407,7 +394,7 @@ zip.workerScriptsPath = 'lib/zip.js/';
             ghDeviceFlow.classList.add('hidden');
             ghLoginOAuth.classList.remove('hidden');
             ghLoginOAuth.disabled = false;
-            ghLoginOAuth.textContent = 'Easy Login with GitHub';
+            ghLoginOAuth.textContent = 'Connect with GitHub';
         };
 
         if (closeGhModal) closeGhModal.onclick = () => {
@@ -660,7 +647,10 @@ zip.workerScriptsPath = 'lib/zip.js/';
 // --- Dashboard Logic ---
 (function () {
     window.populateDashboard = function (manifest, entries) {
-        document.getElementById('dash-file-count').textContent = entries.length;
+        const name = document.querySelector('.logo-text');
+        name.title = name.textContent;
+        document.getElementById('current-file-path').textContent = manifest.version ? 'Version ' + manifest.version : '';
+        document.getElementById('dash-file-count').textContent = entries.filter(entry => !entry.directory).length.toLocaleString();
         document.getElementById('dash-mv').textContent = 'V' + (manifest.manifest_version || '?');
 
         let totalBytes = entries.reduce((acc, e) => acc + (e.uncompressedSize || 0), 0);
@@ -671,6 +661,8 @@ zip.workerScriptsPath = 'lib/zip.js/';
         const permissions = (manifest.permissions || []).concat(manifest.host_permissions || []);
         const highRisk = ['tabs', 'history', 'cookies', 'webRequest', 'webRequestBlocking', 'debugger', 'proxy'];
 
+        document.getElementById('permission-count').textContent = permissions.length;
+        if (!permissions.length) permList.textContent = 'No permissions declared.';
         permissions.forEach(p => {
             const chip = document.createElement('span');
             chip.className = 'p-chip' + (highRisk.includes(p) ? ' high-risk' : '');
@@ -691,13 +683,15 @@ zip.workerScriptsPath = 'lib/zip.js/';
             });
         }
 
-        [...new Set(entryFiles)].slice(0, 5).forEach(file => {
-            const item = document.createElement('div');
+        if (!entryFiles.length) entriesDiv.textContent = 'No background or content scripts declared.';
+        [...new Set(entryFiles)].forEach(file => {
+            const item = document.createElement('button');
+            item.type = 'button';
             item.className = 'entry-item';
-            item.innerHTML = `<span>⚙️</span> ${file}`;
+            item.textContent = file;
             item.onclick = () => {
                 const cleanName = file.replace(/^\//, '');
-                const li = document.querySelector(`li[data-filename="${cleanName}"]`);
+                const li = document.querySelector(`li[data-filename="${CSS.escape(cleanName)}"]`);
                 if (li) li.click();
             };
             item.style.cursor = 'pointer';
@@ -725,12 +719,12 @@ zip.workerScriptsPath = 'lib/zip.js/';
             if (manifestStr.includes('externally_connectable')) alerts.push({ text: 'Externally connectable (Other sites can message this extension)', type: 'warning' });
 
             if (alerts.length === 0) {
-                alertsDiv.innerHTML = '<div class="alert-item">✅ No critical manifest risks found.</div>';
+                alertsDiv.innerHTML = '<div class="alert-item clear">No critical manifest risks found.</div>';
             } else {
                 alerts.forEach(a => {
                     const div = document.createElement('div');
                     div.className = 'alert-item' + (a.type === 'critical' ? ' critical' : '');
-                    div.innerHTML = `<span>${a.type === 'critical' ? '🔴' : '⚠️'}</span> ${a.text}`;
+                    div.textContent = a.text;
                     alertsDiv.appendChild(div);
                 });
             }
@@ -3070,25 +3064,31 @@ function getXpis(amodomain, slugorid, page, callback) {
     getXpis._pendingXhr = x;
 }
 
+function formatTransferSize(bytes) {
+    if (bytes < 1000) return bytes + ' B';
+    const unit = Math.min(3, Math.floor(Math.log10(bytes) / 3));
+    return Number((bytes / 1000 ** unit).toFixed(2)) + ' ' + ['B', 'KB', 'MB', 'GB'][unit];
+}
+
 function updateLoadingUI(msg, loaded, total) {
     const container = document.getElementById('loading-container');
-    const msgElem = document.getElementById('loading-msg');
-    const barElem = document.getElementById('loading-bar');
-    const statsElem = document.getElementById('loading-stats');
-    const heroActions = document.getElementById('hero-actions');
-
     if (!container) return;
     container.classList.remove('hidden');
-    if (heroActions) heroActions.classList.add('hidden');
-
-    if (msg) msgElem.textContent = msg;
-    if (loaded !== undefined && total !== undefined && total > 0) {
-        const percent = (loaded / total) * 100;
-        barElem.style.width = percent + '%';
-        statsElem.textContent = formatByteSize(loaded) + ' / ' + formatByteSize(total);
-    } else if (loaded !== undefined) {
-        barElem.style.width = '100.1%'; // Indeterminate look? Or just full
-        statsElem.textContent = 'Loaded: ' + formatByteSize(loaded);
+    document.getElementById('hero-actions').classList.add('hidden');
+    const error = /^Cannot /.test(msg);
+    const bar = document.getElementById('loading-bar');
+    const stats = document.getElementById('loading-stats');
+    document.getElementById('loading-heading').textContent = error ? 'Unable to open extension' : 'Opening extension';
+    document.getElementById('loading-msg').textContent = (msg || '').replace(/^Loading /, '');
+    bar.hidden = error;
+    if (!error && Number.isFinite(loaded) && total > 0) {
+        bar.max = total;
+        bar.value = loaded;
+        stats.textContent = formatTransferSize(loaded) + ' of ' + formatTransferSize(total)
+            + ' · ' + Math.round(bar.position * 100) + '%';
+    } else {
+        bar.removeAttribute('value');
+        stats.textContent = !error && loaded > 0 ? formatTransferSize(loaded) + ' received' : '';
     }
 }
 
@@ -3662,6 +3662,8 @@ function publicKeyToExtensionId(base64encodedKey) {
 
     window.addEventListener('DOMContentLoaded', () => {
         renderHistory();
+        const start = document.getElementById('start-analysis');
+        if (start) start.onclick = () => document.getElementById('open-explorer').click();
         const clearBtn = document.getElementById('clear-recent');
         if (clearBtn) {
             clearBtn.onclick = () => {

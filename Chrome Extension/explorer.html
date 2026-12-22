@@ -34,7 +34,7 @@
 
 
         <form id="filter-form" style="display: contents;">
-            <input type="text" id="file-filter" placeholder="Search files or !content" list="file-filter-patterns">
+            <input type="text" id="file-filter" aria-label="Search files or !content" placeholder="Search files or !content" list="file-filter-patterns">
 
             <div class="filter-group">
                 <label class="filter-tag" title="Filter: Code (JS, TS, JSON)">
@@ -66,28 +66,9 @@
         </form>
 
         <div class="top-actions">
-            <button id="theme-toggle" class="btn-action btn-secondary" title="Toggle Theme"
-                style="padding: 8px; display: flex; align-items: center; justify-content: center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" class="sun-icon">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                </svg>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" class="moon-icon" style="display: none;">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-            </button>
-            <a id="download-link" class="btn-action btn-secondary">Download Zip</a>
+            <a id="download-link" class="btn-action btn-secondary">Download ZIP</a>
             <a id="download-link-package" class="btn-action btn-secondary">Download CRX</a>
-            <a id="open-explorer" class="btn-action">New Task</a>
+            <a id="open-explorer" class="btn-action">+ New task</a>
         </div>
     </header>
 
@@ -195,57 +176,34 @@
     </div>
 
     <!-- GitHub Integration Modal -->
-    <div id="github-modal" class="hidden"
-        style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(24px); z-index:1500; display:flex; align-items:center; justify-content:center; padding: 20px;">
-        <div class="site-specific-form"
-            style="width:100%; max-width:480px; margin:0; animation:modalEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1); background:var(--bg-panel); border:1px solid var(--border-bright); border-radius:32px; box-shadow:0 32px 100px rgba(0,0,0,0.5); overflow:hidden; padding: 0; position:relative;">
-
-            <!-- Abstract Background Accent -->
-            <div
-                style="position:absolute; top:-100px; right:-100px; width:200px; height:200px; background:var(--primary); filter:blur(100px); opacity:0.1; pointer-events:none;">
-            </div>
-
-            <!-- Modal Header -->
-            <div style="padding:40px 40px 0; position:relative;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--text-main)">
+    <div id="github-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="gh-title">
+        <div class="site-specific-form gh-dialog">
+            <div class="gh-heading">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--text-main)">
                             <path
                                 d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.298 24 12c0-6.627-5.373-12-12-12" />
                         </svg>
-                        <h2
-                            style="margin:0; font-size:24px; font-weight:700; color:var(--text-main); letter-spacing:-0.5px;">
-                            GitHub</h2>
-                    </div>
-                    <button id="close-github-modal" class="btn-action btn-secondary"
-                        style="width:32px; height:32px; border-radius:50%; font-size:20px; transition:var(--transition); background:transparent; border:none; color:var(--text-dim);">&times;</button>
-                </div>
-                <p style="color:var(--text-muted); font-size:16px; margin:12px 0 0; font-weight:500;">Sync your code to
-                    GitHub for collaboration.</p>
+                <h2 id="gh-title">GitHub</h2>
+                <button type="button" id="close-github-modal" aria-label="Close GitHub dialog">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
             </div>
-
-            <!-- Content Area -->
-            <div style="padding:40px;">
-                <!-- Auth Selection -->
+            <div class="gh-content">
                 <div id="github-auth-section">
-                    <button id="gh-login-oauth" class="btn-action"
-                        style="width:100%; height:54px; display:flex; align-items:center; justify-content:center; gap:16px; background:#111; border:1px solid rgba(255,255,255,0.1); border-radius:14px; color:#fff; font-weight:700; font-size:16px; transition:var(--transition); cursor:pointer;">
-                        Connect with GitHub
-                    </button>
-
-                    <div id="gh-device-flow" class="hidden" style="margin-top:32px;">
-                        <div
-                            style="background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:18px; padding:24px; text-align:center;">
-                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Activate at <a
-                                    id="gh-device-url" href="#" target="_blank"
-                                    style="color:#e91e63; font-weight:700; text-decoration:none;">github.com/login/device</a>
-                            </p>
-                            <div id="gh-device-code"
-                                style="font-size:32px; font-weight:800; letter-spacing:6px; color:#e91e63; margin-bottom:16px; font-family:'JetBrains Mono', monospace;">
-                                ---- ----</div>
-                            <div style="font-size:12px; color:var(--text-dim);">Waiting for verification...</div>
+                    <button id="gh-login-oauth" class="btn-action">Connect with GitHub</button>
+                    <div id="gh-device-flow" class="hidden">
+                        <p>Enter this code at <a id="gh-device-url" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">github.com/login/device ↗</a></p>
+                        <div class="gh-code-box">
+                            <code id="gh-device-code"></code>
+                            <button type="button" id="gh-copy-code" aria-label="Copy code" title="Copy code">
+                                <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+                                    <rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/>
+                                </svg>
+                            </button>
                         </div>
+                        <div class="gh-wait" role="status">Waiting for verification…</div>
                     </div>
+                    <p class="gh-note">Only approve a sign-in you started. Keep your code private.</p>
                 </div>
 
                 <!-- Profile Management Section -->
@@ -256,7 +214,7 @@
                     <div
                         style="display:flex; border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:32px; background:transparent;">
                         <button id="gh-mode-new"
-                            style="flex:1; border:none; background:#e91e63; color:#fff; padding:14px; font-size:14px; font-weight:600; cursor:pointer; transition:var(--transition);">Create
+                            style="flex:1; border:none; background:var(--primary); color:#fff; padding:14px; font-size:14px; font-weight:600; cursor:pointer; transition:var(--transition);">Create
                             new repo</button>
                         <button id="gh-mode-existing"
                             style="flex:1; border:none; background:transparent; color:var(--text-main); padding:14px; font-size:14px; font-weight:600; cursor:pointer; transition:var(--transition);">Connect
@@ -293,7 +251,7 @@
                     </div>
 
                     <button id="gh-upload-btn" class="btn-action"
-                        style="min-width:140px; height:46px; border-radius:12px; font-weight:700; font-size:14px; background:#e91e63; color:#fff; border:none; cursor:pointer; transition:var(--transition); box-shadow:0 4px 12px rgba(233,30,99,0.3);">
+                        style="min-width:140px; height:46px; border-radius:12px; font-weight:700; font-size:14px; background:var(--primary); color:#fff; border:none; cursor:pointer; transition:var(--transition); box-shadow:0 4px 12px var(--primary-glow);">
                         Create Repo
                     </button>
 
@@ -308,15 +266,6 @@
             </div>
 
         </div>
-    </div>
-
-    <!-- Footer Snippet -->
-    <div style="background:rgba(0,0,0,0.2); padding:20px 40px; text-align:center; border-top:1px solid var(--border);">
-        <p style="margin:0; font-size:12px; color:var(--text-dim); font-weight:600; letter-spacing:0.3px;">
-            Connected via GitHub Device Authorization Flow • <span style="color:var(--accent-green);">Secured
-                Session</span></p>
-    </div>
-    </div>
     </div>
 
     <main style="display: flex; height: calc(100vh - var(--topbar-height));">
@@ -377,8 +326,8 @@
 
         <section id="right-panel">
             <div id="source-toolbar">
-                <span id="current-file-path"
-                    style="font-size: 13px; color: var(--text-muted); font-family: 'JetBrains Mono';"></span>
+                <span class="overview-label"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Overview</span>
+                <span id="current-file-path"></span>
             </div>
             <div id="source-code">
                 <div id="dashboard-view" class="hidden">
@@ -392,10 +341,10 @@
                                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                                     <line x1="12" y1="22.08" x2="12" y2="12"></line>
                                 </svg></div>
-                            <h3>Project Overview</h3>
+                            <h3>Package summary</h3>
                             <div class="stats-row">
                                 <div class="stat-item">
-                                    <span class="stat-label">Total Files</span>
+                                    <span class="stat-label">Files</span>
                                     <span id="dash-file-count" class="stat-value">-</span>
                                 </div>
                                 <div class="stat-item">
@@ -403,71 +352,50 @@
                                     <span id="dash-mv" class="stat-value">-</span>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-label">Total Size</span>
+                                    <span class="stat-label">Unpacked size</span>
                                     <span id="dash-size" class="stat-value">-</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="dash-card highlight-card">
-                            <h3>Permissions & Security</h3>
-                            <div id="dash-permissions-list" class="permissions-chips"></div>
+                        <div class="review-stack">
+                            <div class="dash-card highlight-card">
+                                <h3><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Permissions <span id="permission-count"></span></h3>
+                                <div id="dash-permissions-list" class="permissions-chips"></div>
+                            </div>
+                            <div class="dash-card">
+                                <h3><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM9 12l2 2 4-5"/></svg> Security findings</h3>
+                                <div id="dash-security-alerts" class="alerts-list"></div>
+                            </div>
                         </div>
-
-                        <div class="dash-card">
-                            <h3>Entry Points</h3>
+                        <div class="dash-card entry-card">
+                            <h3><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18"/></svg> Entry points</h3>
                             <div id="dash-entry-points" class="entry-list"></div>
-                        </div>
-
-                        <div class="dash-card">
-                            <h3>Security Intel</h3>
-                            <div id="dash-security-alerts" class="alerts-list"></div>
                         </div>
                     </div>
                 </div>
 
                 <div id="initial-status">
                     <div class="hero-content">
-                        <img src="icons/icon-128.png" id="hero-logo" style="width: 100px; margin-bottom: 24px;">
-                        <h2>Welcome to <span id="welcome-app-name">CodeLens</span></h2>
-                        <p>Open a store link or a local package to explore its files.</p>
-
-                        <div id="loading-container" class="hidden"
-                            style="margin-top: 40px; width: 100%; max-width: 400px; padding: 32px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-lg);">
-                            <div id="loading-msg"
-                                style="font-weight: 600; margin-bottom: 16px; color: var(--text-main); font-size: 14px;">
-                                Preparing Analysis...</div>
-                            <div class="progress-wrapper"
-                                style="width: 100%; height: 8px; background: var(--bg-hover); border-radius: 4px; overflow: hidden; position: relative; margin-bottom: 12px;">
-                                <div id="loading-bar"
-                                    style="position: absolute; top: 0; left: 0; height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--primary-bright)); transition: width 0.2s ease-out; box-shadow: 0 0 10px var(--primary-glow);">
-                                </div>
-                            </div>
-                            <div id="loading-stats"
-                                style="font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono';">0 / 0
-                            </div>
+                        <img src="icons/icon-128.png" id="hero-logo" width="64" height="64" alt="">
+                        <div id="hero-actions">
+                            <h2>Welcome to <span id="welcome-app-name">CodeLens</span></h2>
+                            <p>Explore a store listing or a local extension package.</p>
+                            <button id="start-analysis" class="btn-action">Open an extension</button>
                         </div>
-
-                        <div id="hero-actions" style="margin-top: 32px;">
-                            <button class="btn-action" onclick="document.getElementById('open-explorer').click()">New
-                                Analysis Task</button>
+                        <div id="loading-container" class="hidden">
+                            <h2 id="loading-heading" role="status">Opening extension</h2>
+                            <p id="loading-msg"></p>
+                            <progress id="loading-bar" aria-labelledby="loading-heading"></progress>
+                            <div id="loading-stats"></div>
                         </div>
-
-                        <div id="recent-inspected-container" class="hidden"
-                            style="margin-top: 48px; width: 100%; max-width: 600px;">
-                            <div
-                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                                <h3
-                                    style="font-size: 13px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin: 0; font-weight: 700;">
-                                    Recently Inspected</h3>
-                                <button id="clear-recent" class="btn-action btn-secondary"
-                                    style="padding: 4px 12px; font-size: 11px; height: 28px; min-height: 28px;">Clear
-                                    History</button>
+                        <section id="recent-inspected-container" class="hidden">
+                            <div class="recent-heading">
+                                <h3>Recently inspected</h3>
+                                <button id="clear-recent">Clear history</button>
                             </div>
-                            <div id="recent-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                                <!-- Recently viewed extensions will appear here -->
-                            </div>
-                        </div>
+                            <div id="recent-list"></div>
+                        </section>
                     </div>
                 </div>
             </div>
