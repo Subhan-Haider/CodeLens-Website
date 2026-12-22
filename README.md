@@ -92,7 +92,7 @@ The web app uses Next.js App Router, React, TypeScript, Tailwind CSS, and JSZip.
 - [Dashboard](app/analyze/page.tsx) coordinates the analysis views and report exports.
 - [File explorer](components/CodeExplorer.tsx) and [media preview](components/MediaPreview.tsx) render package contents.
 - [Comparison](components/CompareExtensions.tsx) runs the analyzer for each submitted listing.
-- [Chrome](Chrome%20Extension/) and [Edge](Microsoft%20Edge%20Extension/) contain the companion browser extensions.
+- See the [Chrome guide](Chrome%20Extension/README.md) and [Microsoft Edge guide](Microsoft%20Edge%20Extension/README.md) for installation, shortcuts, and screenshots.
 
 ## Troubleshooting
 
